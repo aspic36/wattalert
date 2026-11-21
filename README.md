@@ -1,0 +1,48 @@
+# WattAlert
+
+Application mobile et back-office web de surveillance et de prévision du crédit des compteurs électriques prépayés (projet de fin d'études).
+
+Votre consommation électrique sous contrôle.
+
+## Structure
+
+```
+wattalert/
+├── api/      API REST Laravel 13 + back-office Blade (admin)
+├── mobile/   Application Android Flutter
+└── docs/     Cahier des charges, maquettes, documentation
+```
+
+## Stack
+
+- Mobile : Flutter (Android 8.0+)
+- API et back-office : Laravel 13 / PHP 8.4
+- Base : MySQL (SQLite en développement)
+- Notifications : Firebase Cloud Messaging
+
+## Démarrage
+
+### API
+
+```sh
+cd api
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
+
+### Mobile
+
+```sh
+cd mobile
+flutter pub get
+flutter run
+```
+
+## Documentation
+
+Le cahier des charges complet est dans [`docs/WattAlert_Cahier_des_charges.pdf`](docs/WattAlert_Cahier_des_charges.pdf).
+
+Les données affichées par l'application sont simulées par l'API : aucune connexion réelle à la SBEE n'est effectuée.
