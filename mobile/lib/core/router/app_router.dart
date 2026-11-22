@@ -6,8 +6,11 @@ import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/reset_password_screen.dart';
 import '../../features/auth/screens/splash_screen.dart';
+import '../../features/home/screens/main_shell.dart';
+import '../../features/meters/screens/add_meter_screen.dart';
+import '../../features/meters/screens/meter_details_screen.dart';
+import '../../features/meters/screens/meters_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
-import 'placeholder_screen.dart';
 
 GoRouter createRouter(AuthNotifier auth) {
   return GoRouter(
@@ -47,9 +50,14 @@ GoRouter createRouter(AuthNotifier auth) {
           login: state.uri.queryParameters['login'] ?? '',
         ),
       ),
+      GoRoute(path: '/home', builder: (context, state) => const MainShell()),
+      GoRoute(path: '/meters', builder: (context, state) => const MetersScreen()),
+      GoRoute(path: '/meters/add', builder: (context, state) => const AddMeterScreen()),
       GoRoute(
-        path: '/home',
-        builder: (context, state) => const PlaceholderScreen(title: 'Accueil'),
+        path: '/meters/:id',
+        builder: (context, state) => MeterDetailsScreen(
+          meterId: int.parse(state.pathParameters['id'] ?? '0'),
+        ),
       ),
       GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
     ],
