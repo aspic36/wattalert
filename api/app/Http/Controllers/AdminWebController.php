@@ -105,6 +105,20 @@ class AdminWebController extends Controller
         return view('admin.meters', ['meters' => $meters]);
     }
 
+    public function meterDetails(Meter $meter, MeterSyncService $syncService): View
+    {
+        return view('admin.meter-details', [
+            'meter' => $meter->load('user'),
+            'forecast' => $syncService->forecastFor($meter),
+            'readings' => $meter->readings()
+                ->where('reading_at', '>=', now()->subDays(30))
+                ->orderBy('reading_at')
+                ->get(),
+            'recharges' => $meter->recharges()->latest('recharged_at')->get(),
+            'alerts' => $meter->alertNotifications()->latest('created_at')->limit(20)->get(),
+        ]);
+    }
+
     public function simulator(Meter $meter): View
     {
         $readings = $meter->readings()->latest('reading_at')->limit(14)->get()->reverse();

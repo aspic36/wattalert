@@ -44,7 +44,10 @@
                             </span>
                         </td>
                         <td class="py-3 text-right">
-                            <a href="{{ route('admin.simulator', $meter) }}" class="text-sm font-medium text-electric hover:underline">Piloter</a>
+                            <div class="flex justify-end gap-3">
+                                <a href="{{ route('admin.meters.show', $meter) }}" class="text-sm font-medium text-electric hover:underline">Détail</a>
+                                <a href="{{ route('admin.simulator', $meter) }}" class="text-sm font-medium text-deep hover:underline">Piloter</a>
+                            </div>
                         </td>
                     </tr>
                 @empty

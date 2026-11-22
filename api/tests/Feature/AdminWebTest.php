@@ -84,6 +84,7 @@ class AdminWebTest extends TestCase
         foreach ([
             route('admin.users'),
             route('admin.meters'),
+            route('admin.meters.show', $meter),
             route('admin.simulator', $meter),
             route('admin.notifications'),
             route('admin.settings'),

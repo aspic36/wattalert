@@ -7,6 +7,7 @@ use App\Contracts\NotificationSender;
 use App\Services\Notifications\FcmNotificationSender;
 use App\Services\Notifications\LogNotificationSender;
 use App\Services\Simulation\SimulatedMeterDataSource;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -34,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }

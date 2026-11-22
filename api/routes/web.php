@@ -20,6 +20,7 @@ Route::middleware(['auth', 'admin'])->prefix('/admin')->name('admin.')->group(fu
     Route::post('/users/{user}/password', [AdminWebController::class, 'resetUserPassword'])->name('users.password');
 
     Route::get('/meters', [AdminWebController::class, 'meters'])->name('meters');
+    Route::get('/meters/{meter}', [AdminWebController::class, 'meterDetails'])->name('meters.show');
 
     Route::get('/simulateur/{meter}', [AdminWebController::class, 'simulator'])->name('simulator');
     Route::post('/simulateur/{meter}', [AdminWebController::class, 'simulatorAction'])->name('simulator.action');

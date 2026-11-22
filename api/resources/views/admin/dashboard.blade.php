@@ -88,7 +88,7 @@
                             </span>
                         </td>
                         <td class="py-3 text-right">
-                            <a href="{{ route('admin.simulator', $meter) }}" class="text-electric hover:underline">Simulateur</a>
+                            <a href="{{ route('admin.meters.show', $meter) }}" class="text-electric hover:underline">Voir la fiche</a>
                         </td>
                     </tr>
                 @empty
