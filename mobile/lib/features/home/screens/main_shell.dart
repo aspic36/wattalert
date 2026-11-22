@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'home_tab.dart';
+
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -28,7 +30,7 @@ class _MainShellState extends State<MainShell> {
       body: IndexedStack(
         index: _index,
         children: [
-          _HomeTab(onShowMeters: () => context.go('/meters')),
+          const HomeTab(),
           const _PlaceholderTab(
             icon: Icons.bar_chart,
             label: 'Analyse de la consommation',
@@ -51,30 +53,6 @@ class _MainShellState extends State<MainShell> {
           NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: 'Stats'),
           NavigationDestination(icon: Icon(Icons.history), label: 'Historique'),
           NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Réglages'),
-        ],
-      ),
-    );
-  }
-}
-
-class _HomeTab extends StatelessWidget {
-  const _HomeTab({required this.onShowMeters});
-
-  final VoidCallback onShowMeters;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text('Votre consommation électrique sous contrôle.'),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: onShowMeters,
-            icon: const Icon(Icons.electrical_services),
-            label: const Text('Voir mes compteurs'),
-          ),
         ],
       ),
     );

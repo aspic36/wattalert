@@ -36,5 +36,12 @@ class MeterRepository {
     return (await _api.post('/meters/$id/sync')) as Map<String, dynamic>;
   }
 
+  Future<void> recharge(int id, double amount, {DateTime? at}) {
+    return _api.post('/meters/$id/recharges', data: {
+      'amount_kwh': amount,
+      if (at != null) 'recharged_at': at.toUtc().toIso8601String(),
+    });
+  }
+
   Future<void> delete(int id) => _api.delete('/meters/$id');
 }

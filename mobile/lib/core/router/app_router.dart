@@ -10,6 +10,7 @@ import '../../features/home/screens/main_shell.dart';
 import '../../features/meters/screens/add_meter_screen.dart';
 import '../../features/meters/screens/meter_details_screen.dart';
 import '../../features/meters/screens/meters_screen.dart';
+import '../../features/notifications/screens/notifications_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 
 GoRouter createRouter(AuthNotifier auth) {
@@ -58,6 +59,10 @@ GoRouter createRouter(AuthNotifier auth) {
         builder: (context, state) => MeterDetailsScreen(
           meterId: int.parse(state.pathParameters['id'] ?? '0'),
         ),
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
     ],
