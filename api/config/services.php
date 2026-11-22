@@ -14,6 +14,11 @@ return [
     |
     */
 
+    'fcm' => [
+        'project_id' => env('FCM_PROJECT_ID'),
+        'service_account' => env('FCM_SERVICE_ACCOUNT_PATH'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
