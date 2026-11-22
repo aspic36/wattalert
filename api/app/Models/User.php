@@ -51,6 +51,11 @@ class User extends Authenticatable
         return $this->hasMany(AlertNotification::class);
     }
 
+    public function passwordResetCodes(): HasMany
+    {
+        return $this->hasMany(PasswordResetCode::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;

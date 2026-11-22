@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\ResetPasswordRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\PasswordResetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -62,6 +65,32 @@ class AuthController extends Controller
         return response()->json([
             'token' => $token,
             'user' => new UserResource($user),
+        ]);
+    }
+
+    public function forgotPassword(
+        ForgotPasswordRequest $request,
+        PasswordResetService $resetService,
+    ): JsonResponse {
+        $resetService->requestCode((string) $request->input('login'));
+
+        return response()->json([
+            'message' => 'Si ce compte existe, un code de réinitialisation a été envoyé.',
+        ]);
+    }
+
+    public function resetPassword(
+        ResetPasswordRequest $request,
+        PasswordResetService $resetService,
+    ): JsonResponse {
+        $resetService->reset(
+            (string) $request->input('login'),
+            (string) $request->input('code'),
+            (string) $request->input('password'),
+        );
+
+        return response()->json([
+            'message' => 'Mot de passe réinitialisé. Veuillez vous reconnecter.',
         ]);
     }
 
