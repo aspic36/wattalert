@@ -46,6 +46,14 @@ flutter pub get
 flutter run
 ```
 
+Sur un téléphone physique, remplacer l'URL de l'émulateur :
+
+```sh
+flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api
+```
+
+Pour les notifications push, déposer `google-services.json` dans `mobile/android/app/` et ajouter `--dart-define=FIREBASE_ENABLED=true`. APK de release : `flutter build apk --release`.
+
 ## Documentation
 
 - Cahier des charges : [`docs/WattAlert_Cahier_des_charges.pdf`](docs/WattAlert_Cahier_des_charges.pdf)
