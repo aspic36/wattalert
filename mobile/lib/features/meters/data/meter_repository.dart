@@ -1,4 +1,5 @@
 import '../../../core/api/api_client.dart';
+import '../models/alert_setting_model.dart';
 import '../models/forecast_model.dart';
 import '../models/meter_model.dart';
 import '../models/reading_model.dart';
@@ -63,6 +64,19 @@ class MeterRepository {
     final items = (response['data'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
 
     return items.map(RechargeModel.fromJson).toList();
+  }
+
+  Future<AlertSettingModel> alertSettings(int id) async {
+    final response = await _api.get('/meters/$id/alert-settings');
+    return AlertSettingModel.fromJson(response['data'] as Map<String, dynamic>);
+  }
+
+  Future<AlertSettingModel> updateAlertSettings(
+    int id,
+    AlertSettingModel settings,
+  ) async {
+    final response = await _api.put('/meters/$id/alert-settings', data: settings.toJson());
+    return AlertSettingModel.fromJson(response['data'] as Map<String, dynamic>);
   }
 
   Future<void> delete(int id) => _api.delete('/meters/$id');

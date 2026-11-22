@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../history/screens/history_tab.dart';
+import '../../settings/screens/settings_tab.dart';
 import '../../stats/screens/stats_tab.dart';
 import 'home_tab.dart';
 
@@ -35,10 +36,7 @@ class _MainShellState extends State<MainShell> {
           const HomeTab(),
           const StatsTab(),
           const HistoryTab(),
-          const _PlaceholderTab(
-            icon: Icons.settings_outlined,
-            label: 'Seuils et préférences',
-          ),
+          const SettingsTab(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -49,27 +47,6 @@ class _MainShellState extends State<MainShell> {
           NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: 'Stats'),
           NavigationDestination(icon: Icon(Icons.history), label: 'Historique'),
           NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Réglages'),
-        ],
-      ),
-    );
-  }
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  const _PlaceholderTab({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(height: 16),
-          Text(label),
         ],
       ),
     );
