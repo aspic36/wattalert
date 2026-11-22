@@ -1,9 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    --color-night: #0B2447;
+    --color-deep: #19376D;
+    --color-electric: #1E5BFF;
+    --color-spark: #FFC21A;
+    --color-canvas: #F4F7FB;
+    --color-ink: #1B2433;
+    --color-good: #12B76A;
+    --color-info: #2F80ED;
+    --color-warn: #F5A623;
+    --color-urgent: #E8590C;
+    --color-danger: #C92A2A;
+    --color-muted: #667085;
 }

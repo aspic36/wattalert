@@ -14,7 +14,9 @@ class AdminSimulatorActionRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['action' => $this->route('action')]);
+        if ($this->route('action') !== null) {
+            $this->merge(['action' => $this->route('action')]);
+        }
     }
 
     /**
