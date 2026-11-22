@@ -1,4 +1,6 @@
 import '../../../core/api/api_client.dart';
+import '../../../core/api/api_exception.dart';
+import '../../../core/storage/offline_cache.dart';
 import '../models/alert_setting_model.dart';
 import '../models/forecast_model.dart';
 import '../models/meter_model.dart';
@@ -11,10 +13,26 @@ class MeterRepository {
   final ApiClient _api;
 
   Future<List<MeterModel>> list() async {
-    final response = await _api.get('/meters');
-    final items = (response['data'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+    try {
+      final response = await _api.get('/meters');
+      final items = (response['data'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
 
-    return items.map(MeterModel.fromJson).toList();
+      await OfflineCache.saveMeters(items);
+
+      return items.map(MeterModel.fromJson).toList();
+    } on ApiException catch (exception) {
+      if (exception.statusCode != null) {
+        rethrow;
+      }
+
+      final cached = await OfflineCache.readMeters();
+
+      if (cached == null) {
+        rethrow;
+      }
+
+      return cached.map(MeterModel.fromJson).toList();
+    }
   }
 
   Future<MeterModel> create({

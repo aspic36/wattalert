@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wattalert_mobile/core/api/api_client.dart';
 import 'package:wattalert_mobile/core/auth/auth_notifier.dart';
 import 'package:wattalert_mobile/core/storage/token_storage.dart';
@@ -42,6 +43,9 @@ class _Adapter implements HttpClientAdapter {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
+
   test('la liste des compteurs est convertie en modèles', () async {
     final dio = Dio()..httpClientAdapter = _Adapter({
       'data': [

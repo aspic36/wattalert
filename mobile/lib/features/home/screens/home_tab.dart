@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../core/models/app_user.dart';
+import '../../../core/storage/offline_cache.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../meters/data/meter_repository.dart';
@@ -203,6 +204,19 @@ class _HomeTabState extends State<HomeTab> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             children: [
+              if (OfflineCache.isOffline)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.warning.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'Hors ligne : dernier état connu affiché.',
+                    style: TextStyle(color: Color(0xFF8A5A00)),
+                  ),
+                ),
               Row(
                 children: [
                   Expanded(
