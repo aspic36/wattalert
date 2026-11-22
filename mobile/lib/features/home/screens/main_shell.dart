@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../history/screens/history_tab.dart';
+import '../../stats/screens/stats_tab.dart';
 import 'home_tab.dart';
 
 class MainShell extends StatefulWidget {
@@ -31,14 +33,8 @@ class _MainShellState extends State<MainShell> {
         index: _index,
         children: [
           const HomeTab(),
-          const _PlaceholderTab(
-            icon: Icons.bar_chart,
-            label: 'Analyse de la consommation',
-          ),
-          const _PlaceholderTab(
-            icon: Icons.history,
-            label: 'Historique des relevés et recharges',
-          ),
+          const StatsTab(),
+          const HistoryTab(),
           const _PlaceholderTab(
             icon: Icons.settings_outlined,
             label: 'Seuils et préférences',

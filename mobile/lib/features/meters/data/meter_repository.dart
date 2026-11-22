@@ -1,5 +1,8 @@
 import '../../../core/api/api_client.dart';
+import '../models/forecast_model.dart';
 import '../models/meter_model.dart';
+import '../models/reading_model.dart';
+import '../models/recharge_model.dart';
 
 class MeterRepository {
   MeterRepository(this._api);
@@ -41,6 +44,25 @@ class MeterRepository {
       'amount_kwh': amount,
       if (at != null) 'recharged_at': at.toUtc().toIso8601String(),
     });
+  }
+
+  Future<ForecastModel> forecast(int id) async {
+    final response = await _api.get('/meters/$id/forecast');
+    return ForecastModel.fromJson(response['data'] as Map<String, dynamic>);
+  }
+
+  Future<List<ReadingModel>> readings(int id, String range) async {
+    final response = await _api.get('/meters/$id/readings', queryParameters: {'range': range});
+    final items = (response['data'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+
+    return items.map(ReadingModel.fromJson).toList();
+  }
+
+  Future<List<RechargeModel>> recharges(int id) async {
+    final response = await _api.get('/meters/$id/recharges');
+    final items = (response['data'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+
+    return items.map(RechargeModel.fromJson).toList();
   }
 
   Future<void> delete(int id) => _api.delete('/meters/$id');
