@@ -30,8 +30,13 @@ composer install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate --seed
-php artisan serve
+npm install && npm run build
+composer run dev
 ```
+
+Le serveur écoute sur `http://127.0.0.1:8000`. Pour les alertes planifiées, lancer dans un second terminal : `php artisan schedule:work`.
+
+Comptes de démonstration : `admin@wattalert.bj` (back-office) et `awa@exemple.bj` (mobile), mot de passe `WattAlert!2026`.
 
 ### Mobile
 
@@ -43,6 +48,7 @@ flutter run
 
 ## Documentation
 
-Le cahier des charges complet est dans [`docs/WattAlert_Cahier_des_charges.pdf`](docs/WattAlert_Cahier_des_charges.pdf).
+- Cahier des charges : [`docs/WattAlert_Cahier_des_charges.pdf`](docs/WattAlert_Cahier_des_charges.pdf)
+- API : [`docs/api.md`](docs/api.md) et collection [`docs/wattalert-postman.json`](docs/wattalert-postman.json)
 
 Les données affichées par l'application sont simulées par l'API : aucune connexion réelle à la SBEE n'est effectuée.
