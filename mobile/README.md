@@ -19,6 +19,15 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api
 
 Le jeton d'accès est conservé dans le stockage sécurisé de l'appareil.
 
+## Notifications push
+
+Les notifications sont désactivées par défaut (le centre de notifications affiche celles enregistrées par l'API). Pour activer FCM :
+
+1. Déposer le fichier `google-services.json` du projet Firebase dans `android/app/`.
+2. Lancer avec `flutter run --dart-define=FIREBASE_ENABLED=true`.
+
+Le jeton de l'appareil est alors envoyé à `POST /api/devices` et les messages reçus au premier plan sont affichés par `flutter_local_notifications`.
+
 ## Tests
 
 ```sh

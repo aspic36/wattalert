@@ -4,6 +4,7 @@ import 'app.dart';
 import 'core/api/api_client.dart';
 import 'core/auth/auth_notifier.dart';
 import 'core/di/app_scope.dart';
+import 'core/notifications/push_service.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/token_storage.dart';
 
@@ -16,6 +17,10 @@ Future<void> main() async {
 
   final api = ApiClient(auth: auth);
   final router = createRouter(auth);
+
+  try {
+    await PushService(api).initialize();
+  } catch (_) {}
 
   runApp(
     AppScope(
