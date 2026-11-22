@@ -7,7 +7,10 @@ use App\Http\Controllers\Api\MeterController;
 use App\Http\Controllers\Api\MeterReadingController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\RechargeController;
+use App\Http\Controllers\Api\SettingsController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/settings', [SettingsController::class, 'index']);
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
