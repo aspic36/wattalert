@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class EnsureAdmin
+{
+    /**
+     * @param  Closure(Request): Response  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        if ($request->user() === null) {
+            return response()->json(['message' => 'Non authentifié.'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        if (! $request->user()->isAdmin()) {
+            abort(Response::HTTP_FORBIDDEN, 'Accès réservé aux administrateurs.');
+        }
+
+        return $next($request);
+    }
+}
