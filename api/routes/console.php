@@ -8,6 +8,6 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('wattalert:sync')->everyFifteenMinutes()->withoutOverlapping();
+Schedule::command('wattalert:sync')->everyMinute()->withoutOverlapping();
 Schedule::command('wattalert:reminders')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('wattalert:retry-notifications')->everyTenMinutes()->withoutOverlapping();
