@@ -14,6 +14,7 @@ use App\Models\Meter;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\AdminStatsService;
+use App\Services\AlertEngine;
 use App\Services\SimulatorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -111,6 +112,20 @@ class AdminController extends Controller
         return AlertNotificationResource::collection(
             AlertNotification::query()->with(['user', 'meter'])->latest('created_at')->limit(200)->get()
         );
+    }
+
+    public function retryNotification(AlertNotification $notification, AlertEngine $alertEngine): JsonResponse
+    {
+        if (! $alertEngine->retry($notification)) {
+            return response()->json([
+                'message' => 'Seules les notifications en échec peuvent être relancées.',
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'Notification relancée.',
+            'fcm_status' => $notification->fresh()->fcm_status->value,
+        ]);
     }
 
     public function settings(): JsonResponse

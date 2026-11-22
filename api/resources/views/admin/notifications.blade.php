@@ -10,7 +10,7 @@
                 <thead class="text-xs uppercase tracking-wide text-muted">
                 <tr>
                     <th class="pb-3">Date / heure</th><th class="pb-3">Utilisateur</th><th class="pb-3">Compteur</th>
-                    <th class="pb-3">Seuil</th><th class="pb-3">Envoi FCM</th><th class="pb-3">Lecture</th>
+                    <th class="pb-3">Seuil</th><th class="pb-3">Envoi FCM</th><th class="pb-3">Lecture</th><th class="pb-3 text-right">Action</th>
                 </tr>
                 </thead>
                 <tbody class="divide-y divide-black/5">
@@ -30,9 +30,17 @@
                             </span>
                         </td>
                         <td class="py-3 text-muted">{{ $notification->read_at ? 'Lue' : 'Non lue' }}</td>
+                        <td class="py-3 text-right">
+                            @if ($notification->fcm_status === \App\Enums\FcmStatus::Failed)
+                                <form method="POST" action="{{ route('admin.notifications.retry', $notification) }}">
+                                    @csrf
+                                    <button type="submit" class="rounded-lg bg-electric px-3 py-1.5 text-xs font-semibold text-white hover:bg-deep">Relancer</button>
+                                </form>
+                            @endif
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="py-6 text-center text-muted">Aucune notification.</td></tr>
+                    <tr><td colspan="7" class="py-6 text-center text-muted">Aucune notification.</td></tr>
                 @endforelse
                 </tbody>
             </table>

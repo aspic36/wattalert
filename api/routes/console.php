@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('wattalert:sync')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('wattalert:reminders')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('wattalert:retry-notifications')->everyTenMinutes()->withoutOverlapping();

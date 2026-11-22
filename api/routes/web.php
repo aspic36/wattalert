@@ -25,6 +25,7 @@ Route::middleware(['auth', 'admin'])->prefix('/admin')->name('admin.')->group(fu
     Route::post('/simulateur/{meter}', [AdminWebController::class, 'simulatorAction'])->name('simulator.action');
 
     Route::get('/notifications', [AdminWebController::class, 'notifications'])->name('notifications');
+    Route::post('/notifications/{notification}/retry', [AdminWebController::class, 'retryNotification'])->name('notifications.retry');
 
     Route::get('/parametres', [AdminWebController::class, 'settings'])->name('settings');
     Route::post('/parametres', [AdminWebController::class, 'updateSettings'])->name('settings.update');

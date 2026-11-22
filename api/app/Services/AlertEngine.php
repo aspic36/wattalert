@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Data\ForecastData;
 use App\Enums\AlertLevel;
+use App\Enums\FcmStatus;
 use App\Jobs\SendAlertNotification;
 use App\Models\AlertNotification;
 use App\Models\Meter;
@@ -73,6 +74,18 @@ class AlertEngine
         SendAlertNotification::dispatch($notification);
 
         return $notification;
+    }
+
+    public function retry(AlertNotification $notification): bool
+    {
+        if ($notification->fcm_status !== FcmStatus::Failed) {
+            return false;
+        }
+
+        $notification->forceFill(['fcm_status' => FcmStatus::Pending])->save();
+        SendAlertNotification::dispatch($notification);
+
+        return true;
     }
 
     private function message(Meter $meter, ForecastData $forecast): string

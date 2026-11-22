@@ -12,6 +12,7 @@ use App\Models\Meter;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\AdminStatsService;
+use App\Services\AlertEngine;
 use App\Services\MeterSyncService;
 use App\Services\SimulatorService;
 use Illuminate\Http\RedirectResponse;
@@ -145,6 +146,13 @@ class AdminWebController extends Controller
             ->get();
 
         return view('admin.notifications', ['notifications' => $notifications]);
+    }
+
+    public function retryNotification(AlertNotification $notification, AlertEngine $alertEngine): RedirectResponse
+    {
+        $alertEngine->retry($notification);
+
+        return back()->with('success', 'Notification relancée.');
     }
 
     public function settings(): View

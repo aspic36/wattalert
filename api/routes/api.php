@@ -48,6 +48,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('/admin')->group(function (
     Route::get('/meters', [AdminController::class, 'meters']);
     Route::post('/simulator/{meter}/{action}', [AdminController::class, 'simulator']);
     Route::get('/notifications', [AdminController::class, 'notifications']);
+    Route::post('/notifications/{notification}/retry', [AdminController::class, 'retryNotification']);
     Route::get('/settings', [AdminController::class, 'settings']);
     Route::put('/settings', [AdminController::class, 'updateSettings']);
 });
