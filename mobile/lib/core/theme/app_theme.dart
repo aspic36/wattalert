@@ -8,7 +8,13 @@ TextStyle _poppins(double size, [FontWeight weight = FontWeight.normal]) {
 }
 
 class AppTheme {
-  static ThemeData get light {
+  static ThemeData get light => _build(Brightness.light);
+
+  static ThemeData get dark => _build(Brightness.dark);
+
+  static ThemeData _build(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+
     final textTheme = TextTheme(
       displayLarge: _poppins(40, FontWeight.bold),
       displayMedium: _poppins(32, FontWeight.bold),
@@ -23,20 +29,24 @@ class AppTheme {
       labelMedium: _poppins(12, FontWeight.w500),
     );
 
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: AppColors.electric,
+      brightness: brightness,
+      primary: AppColors.electric,
+      onPrimary: Colors.white,
+      secondary: isDark ? AppColors.spark : AppColors.night,
+      surface: isDark ? AppColors.night : Colors.white,
+      error: AppColors.critical,
+    );
+
     return ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.electric,
-        primary: AppColors.electric,
-        onPrimary: Colors.white,
-        secondary: AppColors.night,
-        surface: Colors.white,
-        error: AppColors.critical,
-      ),
-      scaffoldBackgroundColor: AppColors.canvas,
+      brightness: brightness,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: isDark ? const Color(0xFF08152B) : AppColors.canvas,
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.night,
+        backgroundColor: isDark ? AppColors.deep : AppColors.night,
         foregroundColor: Colors.white,
         centerTitle: true,
         titleTextStyle: GoogleFonts.poppins(
@@ -46,12 +56,12 @@ class AppTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: isDark ? AppColors.deep : Colors.white,
         elevation: 1,
         margin: const EdgeInsets.all(8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0x14000000)),
+          side: BorderSide(color: isDark ? const Color(0x22FFFFFF) : const Color(0x14000000)),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -65,7 +75,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: isDark ? const Color(0xFF112A50) : Colors.white,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

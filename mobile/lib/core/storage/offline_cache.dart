@@ -3,18 +3,18 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class OfflineCache {
-  static const _key = 'wattalert_last_meters';
+  static const _prefix = 'wattalert_cache_';
   static bool isOffline = false;
 
-  static Future<void> saveMeters(List<Map<String, dynamic>> meters) async {
+  static Future<void> saveList(String key, List<Map<String, dynamic>> items) async {
     final preferences = await SharedPreferences.getInstance();
-    await preferences.setString(_key, jsonEncode(meters));
+    await preferences.setString('$_prefix$key', jsonEncode(items));
     isOffline = false;
   }
 
-  static Future<List<Map<String, dynamic>>?> readMeters() async {
+  static Future<List<Map<String, dynamic>>?> readList(String key) async {
     final preferences = await SharedPreferences.getInstance();
-    final raw = preferences.getString(_key);
+    final raw = preferences.getString('$_prefix$key');
 
     if (raw == null) return null;
 

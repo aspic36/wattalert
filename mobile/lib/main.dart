@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/api/api_client.dart';
@@ -7,6 +8,7 @@ import 'core/di/app_scope.dart';
 import 'core/notifications/push_service.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/token_storage.dart';
+import 'core/theme/theme_notifier.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +16,9 @@ Future<void> main() async {
   final storage = TokenStorage();
   final auth = AuthNotifier(storage);
   await auth.initialize();
+
+  final theme = ThemeNotifier(await SharedPreferences.getInstance());
+  await theme.initialize();
 
   final api = ApiClient(auth: auth);
   final router = createRouter(auth);
@@ -26,7 +31,8 @@ Future<void> main() async {
     AppScope(
       auth: auth,
       api: api,
-      child: WattAlertApp(router: router),
+      theme: theme,
+      child: WattAlertApp(router: router, theme: theme),
     ),
   );
 }

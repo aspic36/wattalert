@@ -120,6 +120,25 @@ class _SettingsTabState extends State<SettingsTab> {
               },
             ),
             const SizedBox(height: 24),
+            Text(
+              'APPARENCE',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: AppColors.muted,
+              ),
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(value: ThemeMode.light, label: Text('Clair')),
+                ButtonSegment(value: ThemeMode.dark, label: Text('Sombre')),
+                ButtonSegment(value: ThemeMode.system, label: Text('Système')),
+              ],
+              selected: {AppScope.of(context).theme.mode},
+              onSelectionChanged: (values) => AppScope.of(context).theme.set(values.first),
+            ),
+            const SizedBox(height: 24),
             OutlinedButton.icon(
               onPressed: () async {
                 final auth = AppScope.of(context).auth;

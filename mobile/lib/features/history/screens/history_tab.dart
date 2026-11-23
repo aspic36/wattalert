@@ -7,6 +7,7 @@ import '../../meters/models/meter_model.dart';
 import '../../meters/models/reading_model.dart';
 import '../../meters/models/recharge_model.dart';
 import '../../../shared/widgets/meter_selector.dart';
+import '../../../shared/widgets/offline_banner.dart';
 
 class HistoryTab extends StatefulWidget {
   const HistoryTab({super.key});
@@ -62,6 +63,7 @@ class _HistoryTabState extends State<HistoryTab> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
+              const OfflineBanner(),
               MeterSelector(
                 meters: meters,
                 selectedId: meter.id,

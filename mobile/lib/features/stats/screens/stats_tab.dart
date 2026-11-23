@@ -7,6 +7,7 @@ import '../../meters/models/meter_model.dart';
 import '../../meters/models/reading_model.dart';
 import '../../../shared/widgets/meter_selector.dart';
 import '../../../shared/widgets/simple_bar_chart.dart';
+import '../../../shared/widgets/offline_banner.dart';
 
 class StatsTab extends StatefulWidget {
   const StatsTab({super.key});
@@ -61,6 +62,7 @@ class _StatsTabState extends State<StatsTab> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
+              const OfflineBanner(),
               MeterSelector(
                 meters: meters,
                 selectedId: meter.id,

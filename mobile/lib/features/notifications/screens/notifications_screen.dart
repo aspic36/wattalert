@@ -6,6 +6,7 @@ import '../../../core/di/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/notification_repository.dart';
 import '../models/notification_model.dart';
+import '../../../shared/widgets/offline_banner.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -93,6 +94,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
+                const OfflineBanner(),
                 SegmentedButton<int>(
                   segments: const [
                     ButtonSegment(value: 0, label: Text('Toutes')),

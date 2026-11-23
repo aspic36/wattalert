@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/auth_notifier.dart';
@@ -13,8 +14,11 @@ import '../../features/meters/screens/meters_screen.dart';
 import '../../features/notifications/screens/notifications_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
 GoRouter createRouter(AuthNotifier auth) {
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/splash',
     refreshListenable: auth,
     redirect: (context, state) {
