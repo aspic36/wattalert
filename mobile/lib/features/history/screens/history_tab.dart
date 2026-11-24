@@ -23,9 +23,15 @@ class _HistoryTabState extends State<HistoryTab> {
 
   static const _filters = ['Tout', 'Recharges', 'Conso.'];
 
+  bool _loaded = false;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loaded) {
+      return;
+    }
+    _loaded = true;
     _load();
   }
 

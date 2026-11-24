@@ -22,9 +22,15 @@ class _SettingsTabState extends State<SettingsTab> {
   late Future<Map<String, dynamic>> _publicSettings;
   MeterModel? _selected;
 
+  bool _loaded = false;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loaded) {
+      return;
+    }
+    _loaded = true;
     final api = AppScope.of(context).api;
     _meters = MeterRepository(api).list();
     _publicSettings = api.get('/settings').then(
@@ -175,9 +181,15 @@ class _ThresholdFormState extends State<_ThresholdForm> {
   bool _saving = false;
   String? _error;
 
+  bool _loaded = false;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loaded) {
+      return;
+    }
+    _loaded = true;
     _load();
   }
 

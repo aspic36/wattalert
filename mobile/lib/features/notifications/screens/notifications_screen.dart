@@ -26,9 +26,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     'critical': AppColors.critical,
   };
 
+  bool _loaded = false;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loaded) {
+      return;
+    }
+    _loaded = true;
     _load();
   }
 
