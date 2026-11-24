@@ -21,6 +21,12 @@ class AdminWebTest extends TestCase
         $this->seed([SystemSettingSeeder::class, DemoSeeder::class]);
     }
 
+    public function test_guest_is_redirected_to_admin_login(): void
+    {
+        $this->get('/admin/dashboard')
+            ->assertRedirect(route('admin.login'));
+    }
+
     public function test_login_page_is_displayed(): void
     {
         $this->get('/admin/login')->assertOk()->assertSee('Connexion');
