@@ -8,7 +8,7 @@ class ThemeNotifier extends ChangeNotifier {
 
   final SharedPreferences _preferences;
 
-  ThemeMode _mode = ThemeMode.system;
+  ThemeMode _mode = ThemeMode.light;
 
   ThemeMode get mode => _mode;
 
@@ -18,7 +18,7 @@ class ThemeNotifier extends ChangeNotifier {
     _mode = switch (value) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      _ => ThemeMode.light,
     };
 
     notifyListeners();

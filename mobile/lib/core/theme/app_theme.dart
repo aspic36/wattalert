@@ -44,7 +44,9 @@ class AppTheme {
       brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: isDark ? const Color(0xFF08152B) : AppColors.canvas,
-      textTheme: textTheme,
+      textTheme: isDark
+          ? textTheme
+          : textTheme.apply(bodyColor: AppColors.ink, displayColor: AppColors.ink),
       appBarTheme: AppBarTheme(
         backgroundColor: isDark ? AppColors.deep : AppColors.night,
         foregroundColor: Colors.white,
@@ -61,7 +63,7 @@ class AppTheme {
         margin: const EdgeInsets.all(8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: isDark ? const Color(0x22FFFFFF) : const Color(0x14000000)),
+          side: BorderSide(color: isDark ? const Color(0x22FFFFFF) : const Color(0xFFDDE3EE)),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(

@@ -8,6 +8,7 @@ import '../../meters/models/reading_model.dart';
 import '../../../shared/widgets/meter_selector.dart';
 import '../../../shared/widgets/simple_bar_chart.dart';
 import '../../../shared/widgets/offline_banner.dart';
+import '../../../shared/utils/format.dart';
 
 class StatsTab extends StatefulWidget {
   const StatsTab({super.key});
@@ -121,15 +122,32 @@ class _ConsumptionSection extends StatelessWidget {
         }
 
         final readings = snapshot.data!;
-        final values = readings.map((reading) => reading.consumptionKwh).toList();
-        final labels = readings.length <= 10
-            ? readings
-                .map((reading) => '${reading.readingAt.day}/${reading.readingAt.month}')
-                .toList()
-            : <String>[];
+        final dayCount = int.parse(range.replaceAll('d', ''));
+        final byDay = <String, double>{};
+
+        for (final reading in readings) {
+          final key = '${reading.readingAt.year}-${reading.readingAt.month}-${reading.readingAt.day}';
+          byDay[key] = (byDay[key] ?? 0) + reading.consumptionKwh;
+        }
+
+        final dates = List.generate(
+          dayCount,
+          (index) => DateTime.now().subtract(Duration(days: dayCount - 1 - index)),
+        );
+
+        final values = dates.map((date) {
+          final key = '${date.year}-${date.month}-${date.day}';
+          return byDay[key] ?? 0.0;
+        }).toList();
+
+        final labels = dates.map((date) {
+          if (dayCount == 7) return initialJour(date);
+          return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}';
+        }).toList();
 
         final total = values.fold<double>(0, (sum, value) => sum + value);
-        final average = values.isEmpty ? 0.0 : total / values.length;
+        final daysWithData = values.where((value) => value > 0).length;
+        final average = daysWithData == 0 ? 0.0 : total / daysWithData;
         final peak = values.isEmpty ? 0.0 : values.reduce((a, b) => a > b ? a : b);
 
         return Column(
@@ -152,15 +170,16 @@ class _ConsumptionSection extends StatelessWidget {
                   values: values,
                   labels: labels,
                   color: AppColors.electric,
+                  average: average,
                 ),
               ),
             ),
             const SizedBox(height: 12),
             Row(
               children: [
-                _Metric(label: 'Moyenne', value: '${average.toStringAsFixed(1)} kWh/j'),
-                _Metric(label: 'Pic', value: '${peak.toStringAsFixed(1)} kWh'),
-                _Metric(label: 'Total', value: '${total.toStringAsFixed(1)} kWh'),
+                _Metric(label: 'Moyenne', value: '${formatKwh(average)} kWh/j'),
+                _Metric(label: 'Pic', value: '${formatKwh(peak)} kWh'),
+                _Metric(label: 'Total', value: '${formatKwh(total)} kWh'),
               ],
             ),
             const SizedBox(height: 8),
@@ -211,16 +230,19 @@ class _ForecastSection extends StatelessWidget {
                         color: AppColors.night,
                       ),
                     ),
-                    const Text('jours restants', style: TextStyle(color: AppColors.muted)),
+                    Text(
+                      daysLeft == null ? 'autonomie indéterminée' : formatJours(daysLeft),
+                      style: const TextStyle(color: AppColors.muted),
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       forecast.depletionDate == null
                           ? 'Autonomie indéterminée'
-                          : 'Épuisement estimé : ${forecast.depletionDate!.day}/${forecast.depletionDate!.month}/${forecast.depletionDate!.year}',
+                          : 'Épuisement estimé le ${formatDateLongue(forecast.depletionDate!)}',
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Basé sur la moyenne des derniers jours · ${forecast.reliability}',
+                      'Basé sur la moyenne des 7 derniers jours · ${formatReliability(forecast.reliability)}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 12, color: AppColors.muted),
                     ),
@@ -244,7 +266,11 @@ class _ForecastSection extends StatelessWidget {
                         const SizedBox(height: 12),
                         SimpleBarChart(
                           values: readings.map((r) => r.creditKwh).toList(),
+                          labels: readings
+                              .map((r) => initialJour(r.readingAt))
+                              .toList(),
                           color: AppColors.alert(forecast.alertState),
+                          showValues: false,
                         ),
                       ],
                     ),

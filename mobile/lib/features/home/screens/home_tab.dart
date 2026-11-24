@@ -8,6 +8,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../meters/data/meter_repository.dart';
 import '../../meters/models/meter_model.dart';
+import '../../meters/models/forecast_model.dart';
+import '../../../shared/utils/format.dart';
+import '../../../shared/widgets/credit_gauge.dart';
 import '../../../shared/widgets/simulation_badge.dart';
 import '../../../shared/widgets/offline_banner.dart';
 
@@ -221,8 +224,6 @@ class _HomeTabState extends State<HomeTab> {
                           'Bonjour, $firstName',
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
-                        const SizedBox(height: 4),
-                        Text(meter.label, style: const TextStyle(color: AppColors.muted)),
                       ],
                     ),
                   ),
@@ -253,29 +254,15 @@ class _HomeTabState extends State<HomeTab> {
               const SizedBox(height: 16),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      Text(
-                        '${forecast.percent.toStringAsFixed(0)} %',
-                        style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: color),
+                      CreditGauge(
+                        percent: forecast.percent,
+                        creditKwh: meter.creditKwh,
+                        color: color,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${meter.creditKwh.toStringAsFixed(1)} kWh restants',
-                        style: const TextStyle(color: AppColors.muted, fontSize: 16),
-                      ),
-                      const SizedBox(height: 20),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          value: (forecast.percent / 100).clamp(0, 1),
-                          minHeight: 14,
-                          backgroundColor: AppColors.canvas,
-                          color: color,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
                       Row(
                         children: [
                           Expanded(
@@ -284,14 +271,14 @@ class _HomeTabState extends State<HomeTab> {
                               label: 'Autonomie',
                               value: forecast.daysLeft == null
                                   ? '?'
-                                  : '${forecast.daysLeft!.toInt()} jours',
+                                  : formatJours(forecast.daysLeft!),
                             ),
                           ),
                           Expanded(
                             child: _Stat(
                               icon: Icons.show_chart,
                               label: 'Conso. moyenne',
-                              value: '${forecast.avgDailyKwh.toStringAsFixed(1)} kWh/j',
+                              value: '${formatKwh(forecast.avgDailyKwh)} kWh/j',
                             ),
                           ),
                         ],
@@ -308,9 +295,19 @@ class _HomeTabState extends State<HomeTab> {
                   subtitle: Text(
                     forecast.depletionDate == null
                         ? 'Autonomie indéterminée'
-                        : 'Le ${forecast.depletionDate!.day}/${forecast.depletionDate!.month}/${forecast.depletionDate!.year}',
+                        : 'Le ${formatDateLongue(forecast.depletionDate!)}',
                   ),
-                  trailing: Text(forecast.reliability),
+                  trailing: Text(
+                    formatReliability(forecast.reliability),
+                    style: const TextStyle(fontSize: 11, color: AppColors.muted),
+                  ),
+                ),
+              ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.notifications_active_outlined, color: AppColors.warning),
+                  title: const Text('Prochaine alerte'),
+                  subtitle: Text(_nextAlertLabel(meter, forecast)),
                 ),
               ),
               const SizedBox(height: 8),
@@ -344,6 +341,28 @@ class _HomeTabState extends State<HomeTab> {
       ),
     );
   }
+}
+
+String _nextAlertLabel(MeterModel meter, ForecastModel forecast) {
+  const thresholds = [50, 25, 10, 5];
+
+  for (final threshold in thresholds) {
+    if (forecast.percent <= threshold) {
+      continue;
+    }
+
+    final targetKwh = meter.referenceCreditKwh * threshold / 100;
+
+    if (forecast.avgDailyKwh <= 0 || meter.creditKwh <= targetKwh) {
+      return 'Prochaine alerte à $threshold % (imminente)';
+    }
+
+    final days = (meter.creditKwh - targetKwh) / forecast.avgDailyKwh;
+
+    return 'Prochaine alerte à $threshold % (dans ${formatJours(days)})';
+  }
+
+  return 'Alerte critique atteinte';
 }
 
 class _Stat extends StatelessWidget {

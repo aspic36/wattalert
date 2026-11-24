@@ -45,7 +45,8 @@ class MeterSyncScheduleTest extends TestCase
 
         $this->artisan('wattalert:sync')->assertSuccessful();
 
-        $this->assertSame(1, $meter->readings()->count());
+        $this->assertGreaterThanOrEqual(1, $meter->readings()->count());
+        $this->assertNotNull($meter->fresh()->last_synced_at);
     }
 
     public function test_force_option_ignores_the_frequency(): void
@@ -57,6 +58,7 @@ class MeterSyncScheduleTest extends TestCase
 
         $this->artisan('wattalert:sync', ['--force' => true])->assertSuccessful();
 
-        $this->assertSame(1, $meter->readings()->count());
+        $this->assertGreaterThanOrEqual(1, $meter->readings()->count());
+        $this->assertNotNull($meter->fresh()->last_synced_at);
     }
 }

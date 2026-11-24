@@ -12,6 +12,7 @@ use App\Models\AlertNotification;
 use App\Models\Meter;
 use App\Models\User;
 use App\Services\MeterSyncService;
+use App\Services\Simulation\SimulatedMeterDataSource;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -188,8 +189,8 @@ class DemoSeeder extends Seeder
         ]);
 
         $reference = (float) $definition['reference'];
-        $daily = (float) $definition['daily'];
         $daysSinceRecharge = (int) $definition['days_since_recharge'];
+        $dataSource = app(SimulatedMeterDataSource::class);
         $today = now()->startOfDay();
 
         $meter->recharges()->create([
@@ -199,25 +200,24 @@ class DemoSeeder extends Seeder
             'source' => RechargeSource::Simulation,
         ]);
 
+        $previousCredit = 70.0;
+        $currentCredit = $reference;
+
         for ($i = 14; $i >= 0; $i--) {
             $date = $today->copy()->subDays($i)->setTime(9, 0);
+            $consumption = $dataSource->dailyConsumption($meter, $date);
 
-            if ($i > $daysSinceRecharge) {
-                $elapsed = 14 - $i;
-                $credit = max(0.02, round(70 - $daily * $elapsed, 2));
-                $consumption = $daily;
-            } elseif ($i === $daysSinceRecharge) {
-                $credit = $reference;
-                $consumption = $daily;
+            if ($i === $daysSinceRecharge) {
+                $currentCredit = $reference;
+            } elseif ($i > $daysSinceRecharge) {
+                $previousCredit = max(0.02, round($previousCredit - $consumption, 2));
             } else {
-                $elapsed = $daysSinceRecharge - $i;
-                $credit = max(0.02, round($reference - $daily * $elapsed, 2));
-                $consumption = $daily;
+                $currentCredit = max(0.02, round($currentCredit - $consumption, 2));
             }
 
             $meter->readings()->create([
                 'reading_at' => $date,
-                'credit_kwh' => $credit,
+                'credit_kwh' => $i > $daysSinceRecharge ? $previousCredit : $currentCredit,
                 'consumption_kwh' => $consumption,
             ]);
         }

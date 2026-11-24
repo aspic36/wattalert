@@ -8,6 +8,7 @@ import '../../meters/models/reading_model.dart';
 import '../../meters/models/recharge_model.dart';
 import '../../../shared/widgets/meter_selector.dart';
 import '../../../shared/widgets/offline_banner.dart';
+import '../../../shared/utils/format.dart';
 
 class HistoryTab extends StatefulWidget {
   const HistoryTab({super.key});
@@ -125,7 +126,7 @@ class _HistoryList extends StatelessWidget {
                 _HistoryItem(
                   date: reading.readingAt,
                   label: 'Consommation',
-                  value: '-${reading.consumptionKwh.toStringAsFixed(1)} kWh',
+                  value: '-${formatKwh(reading.consumptionKwh)} kWh',
                   recharge: false,
                 ),
           if (filter != 2)
@@ -133,7 +134,7 @@ class _HistoryList extends StatelessWidget {
               _HistoryItem(
                 date: recharge.rechargedAt,
                 label: 'Recharge (${recharge.source})',
-                value: '+${recharge.amountKwh.toStringAsFixed(1)} kWh',
+                value: '+${formatKwh(recharge.amountKwh)} kWh',
                 recharge: true,
               ),
         ]..sort((a, b) => b.date.compareTo(a.date));
@@ -152,8 +153,8 @@ class _HistoryList extends StatelessWidget {
                         ? AppColors.comfortable.withValues(alpha: 0.15)
                         : AppColors.info.withValues(alpha: 0.15),
                     child: Icon(
-                      item.recharge ? Icons.add : Icons.remove,
-                      color: item.recharge ? AppColors.comfortable : AppColors.info,
+                      item.recharge ? Icons.add : Icons.bolt,
+                      color: item.recharge ? AppColors.comfortable : AppColors.electric,
                     ),
                   ),
                   title: Text(item.label),
@@ -164,8 +165,9 @@ class _HistoryList extends StatelessWidget {
                   trailing: Text(
                     item.value,
                     style: TextStyle(
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: item.recharge ? AppColors.comfortable : AppColors.info,
+                      color: item.recharge ? AppColors.comfortable : AppColors.electric,
                     ),
                   ),
                 ),

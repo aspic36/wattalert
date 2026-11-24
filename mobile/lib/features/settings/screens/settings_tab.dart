@@ -356,7 +356,6 @@ class _ThresholdFormState extends State<_ThresholdForm> {
           value: value.toDouble(),
           min: 1,
           max: 99,
-          divisions: 98,
           activeColor: color,
           onChanged: onChanged,
         ),

@@ -9,5 +9,6 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('wattalert:sync')->everyMinute()->withoutOverlapping();
+Schedule::command('wattalert:simulate-catchup')->hourly()->withoutOverlapping();
 Schedule::command('wattalert:reminders')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('wattalert:retry-notifications')->everyTenMinutes()->withoutOverlapping();

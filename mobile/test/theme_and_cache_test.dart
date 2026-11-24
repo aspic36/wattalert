@@ -29,7 +29,7 @@ void main() {
     final notifier = ThemeNotifier(preferences);
     await notifier.initialize();
 
-    expect(notifier.mode, ThemeMode.system);
+    expect(notifier.mode, ThemeMode.light);
 
     await notifier.set(ThemeMode.dark);
     expect(notifier.mode, ThemeMode.dark);

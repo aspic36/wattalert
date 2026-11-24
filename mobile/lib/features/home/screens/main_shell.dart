@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../history/screens/history_tab.dart';
 import '../../settings/screens/settings_tab.dart';
 import '../../stats/screens/stats_tab.dart';
@@ -42,13 +43,58 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Accueil'),
-          NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: 'Stats'),
-          NavigationDestination(icon: Icon(Icons.history), label: 'Historique'),
-          NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Réglages'),
+        indicatorColor: Colors.transparent,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            color: selected ? AppColors.electric : AppColors.muted,
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+          );
+        }),
+        destinations: [
+          _destination(
+            index: 0,
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home,
+            label: 'Accueil',
+          ),
+          _destination(
+            index: 1,
+            icon: Icons.bar_chart_outlined,
+            selectedIcon: Icons.bar_chart,
+            label: 'Stats',
+          ),
+          _destination(
+            index: 2,
+            icon: Icons.history,
+            selectedIcon: Icons.history,
+            label: 'Historique',
+          ),
+          _destination(
+            index: 3,
+            icon: Icons.settings_outlined,
+            selectedIcon: Icons.settings,
+            label: 'Réglages',
+          ),
         ],
       ),
+    );
+  }
+
+  NavigationDestination _destination({
+    required int index,
+    required IconData icon,
+    required IconData selectedIcon,
+    required String label,
+  }) {
+    final selected = _index == index;
+    final color = selected ? AppColors.electric : AppColors.muted;
+
+    return NavigationDestination(
+      icon: Icon(icon, color: color),
+      selectedIcon: Icon(selectedIcon, color: color),
+      label: label,
     );
   }
 }

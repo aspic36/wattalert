@@ -7,6 +7,7 @@ use App\Data\ForecastData;
 use App\Data\SyncResult;
 use App\Models\Meter;
 use App\Models\SystemSetting;
+use App\Services\Simulation\SimulationCatchUpService;
 
 class MeterSyncService
 {
@@ -15,10 +16,13 @@ class MeterSyncService
         private CreditCalculator $calculator,
         private AlertSettingsResolver $settingsResolver,
         private AlertEngine $alertEngine,
+        private SimulationCatchUpService $catchUpService,
     ) {}
 
     public function sync(Meter $meter): SyncResult
     {
+        $this->catchUpService->fill($meter);
+
         $data = $this->dataSource->read($meter);
 
         $reading = $meter->readings()->create([
