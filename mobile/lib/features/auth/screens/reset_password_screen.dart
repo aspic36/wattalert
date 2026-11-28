@@ -5,6 +5,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/auth_repository.dart';
+import '../../../shared/widgets/app_back_button.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({required this.login, super.key});
@@ -72,7 +73,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouveau mot de passe')),
+      appBar: AppBar(
+        leading: const AppBackButton(fallbackRoute: '/login'),
+        title: const Text('Nouveau mot de passe'),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

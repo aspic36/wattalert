@@ -5,6 +5,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/meter_repository.dart';
+import '../../../shared/widgets/app_back_button.dart';
 
 const usageTypes = ['domicile', 'boutique', 'restaurant', 'atelier', 'autre'];
 
@@ -58,7 +59,10 @@ class _AddMeterScreenState extends State<AddMeterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Associer un compteur')),
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: const Text('Associer un compteur'),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

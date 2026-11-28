@@ -5,6 +5,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/auth_repository.dart';
+import '../../../shared/widgets/app_back_button.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -51,7 +52,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mot de passe oublié')),
+      appBar: AppBar(
+        leading: const AppBackButton(fallbackRoute: '/login'),
+        title: const Text('Mot de passe oublié'),
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),

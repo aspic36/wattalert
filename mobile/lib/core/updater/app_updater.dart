@@ -12,7 +12,7 @@ class AppUpdater {
 
   static const _channel = MethodChannel('wattalert/updater');
   static const _defaultVersionUrl = 'http://192.168.12.195:8002/version.json';
-  static const _defaultVersion = 2;
+  static const _defaultVersion = 3;
 
   final String versionUrl;
   final int currentVersion;

@@ -5,6 +5,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/simulation_badge.dart';
+import '../../../shared/widgets/app_back_button.dart';
 import '../data/meter_repository.dart';
 import '../models/meter_model.dart';
 
@@ -52,6 +53,7 @@ class _MetersScreenState extends State<MetersScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: const Text('Mes compteurs'),
         actions: [
           IconButton(

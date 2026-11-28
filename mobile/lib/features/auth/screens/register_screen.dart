@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/google_g_logo.dart';
 import '../data/auth_repository.dart';
+import '../../../shared/widgets/app_back_button.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -82,7 +84,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Créer un compte')),
+      appBar: AppBar(
+        leading: const AppBackButton(fallbackRoute: '/login'),
+        title: const Text('Créer un compte'),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -217,19 +222,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: _showGoogleUnavailable,
-                  icon: const CircleAvatar(
-                    radius: 11,
+                  icon: const GoogleGLogo(),
+                  label: const Text('Se connecter avec Google'),
+                  style: OutlinedButton.styleFrom(
                     backgroundColor: Colors.white,
-                    child: Text(
-                      'G',
-                      style: TextStyle(
-                        color: AppColors.electric,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
+                    foregroundColor: Color(0xFF3C4043),
+                    side: const BorderSide(color: Color(0xFFDADCE0)),
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  label: const Text('Se connecter avec Google'),
                 ),
                 TextButton(
                   onPressed: () => context.go('/login'),

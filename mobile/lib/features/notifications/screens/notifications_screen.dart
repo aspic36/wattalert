@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../data/notification_repository.dart';
 import '../models/notification_model.dart';
 import '../../../shared/widgets/offline_banner.dart';
+import '../../../shared/widgets/app_back_button.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -61,8 +62,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && mounted) {
+          AppBackButton.goBack(context, '/home');
+        }
+      },
+      child: Scaffold(
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: const Text('Notifications'),
+      ),
       body: FutureBuilder<List<NotificationModel>>(
         future: _notifications,
         builder: (context, snapshot) {
@@ -141,6 +152,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
           );
         },
+      ),
       ),
     );
   }

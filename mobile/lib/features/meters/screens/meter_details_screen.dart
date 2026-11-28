@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/simulation_badge.dart';
 import '../data/meter_repository.dart';
 import '../models/meter_model.dart';
+import '../../../shared/widgets/app_back_button.dart';
 
 class MeterDetailsScreen extends StatefulWidget {
   const MeterDetailsScreen({required this.meterId, super.key});
@@ -62,7 +63,10 @@ class _MeterDetailsScreenState extends State<MeterDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Compteur')),
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: const Text('Compteur'),
+      ),
       body: FutureBuilder<MeterModel>(
         future: _meter,
         builder: (context, snapshot) {
