@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -7,6 +9,7 @@ import 'core/auth/auth_notifier.dart';
 import 'core/di/app_scope.dart';
 import 'core/notifications/push_service.dart';
 import 'core/updater/app_updater.dart';
+import 'shared/widgets/update_dialog.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/token_storage.dart';
 import 'core/theme/theme_notifier.dart';
@@ -37,5 +40,17 @@ Future<void> main() async {
     ),
   );
 
-  AppUpdater.schedule();
+  unawaited(
+    AppUpdater.scheduledCheck().then((info) {
+      if (info == null) {
+        return;
+      }
+
+      final context = rootNavigatorKey.currentContext;
+
+      if (context != null && context.mounted) {
+        UpdateDialog.show(context, info);
+      }
+    }),
+  );
 }

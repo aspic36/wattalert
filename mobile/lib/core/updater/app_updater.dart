@@ -2,7 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
+class UpdateInfo {
+  const UpdateInfo({
+    required this.versionCode,
+    required this.url,
+    required this.mandatory,
+  });
+
+  final int versionCode;
+  final String url;
+  final bool mandatory;
+}
 
 class AppUpdater {
   const AppUpdater({
@@ -10,14 +20,13 @@ class AppUpdater {
     this.currentVersion = _defaultVersion,
   });
 
-  static const _channel = MethodChannel('wattalert/updater');
   static const _defaultVersionUrl = 'http://192.168.12.195:8002/version.json';
-  static const _defaultVersion = 3;
+  static const _defaultVersion = 4;
 
   final String versionUrl;
   final int currentVersion;
 
-  Future<void> checkAndOpenUpdate() async {
+  Future<UpdateInfo?> check() async {
     try {
       final client = HttpClient();
       final request = await client.getUrl(Uri.parse(versionUrl));
@@ -29,20 +38,23 @@ class AppUpdater {
       final remoteVersion = (data['versionCode'] as num?)?.toInt() ?? 0;
       final url = data['url'] as String?;
 
-      if (remoteVersion > currentVersion && url != null) {
-        await _channel.invokeMethod<void>('openUrl', <String, dynamic>{'url': url});
+      if (remoteVersion <= currentVersion || url == null || url.isEmpty) {
+        return null;
       }
+
+      return UpdateInfo(
+        versionCode: remoteVersion,
+        url: url,
+        mandatory: data['mandatory'] == true || data['mandatory'] == '1',
+      );
     } catch (_) {
-      return;
+      return null;
     }
   }
 
-  static void schedule() {
-    unawaited(
-      Future<void>.delayed(
-        const Duration(seconds: 3),
-        () => const AppUpdater().checkAndOpenUpdate(),
-      ),
-    );
-  }
+  static Future<UpdateInfo?> scheduledCheck() =>
+      Future<UpdateInfo?>.delayed(
+        const Duration(seconds: 2),
+        () => const AppUpdater().check(),
+      );
 }
