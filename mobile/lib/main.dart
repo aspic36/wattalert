@@ -6,6 +6,7 @@ import 'core/api/api_client.dart';
 import 'core/auth/auth_notifier.dart';
 import 'core/di/app_scope.dart';
 import 'core/notifications/push_service.dart';
+import 'core/updater/app_updater.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/token_storage.dart';
 import 'core/theme/theme_notifier.dart';
@@ -35,4 +36,6 @@ Future<void> main() async {
       child: WattAlertApp(router: router, theme: theme),
     ),
   );
+
+  AppUpdater.schedule();
 }
