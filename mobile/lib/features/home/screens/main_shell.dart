@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../history/screens/history_tab.dart';
@@ -16,12 +17,43 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
+  DateTime? _lastBackAt;
 
   static const _titles = ['WattAlert', 'Consommation', 'Historique', 'Réglages'];
 
+  void _handleBack() {
+    if (_index != 0) {
+      setState(() => _index = 0);
+      return;
+    }
+
+    final now = DateTime.now();
+
+    if (_lastBackAt != null && now.difference(_lastBackAt!).inSeconds < 2) {
+      SystemNavigator.pop();
+      return;
+    }
+
+    _lastBackAt = now;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Appuyez à nouveau pour quitter.'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          _handleBack();
+        }
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(_titles[_index]),
         actions: [
@@ -78,6 +110,7 @@ class _MainShellState extends State<MainShell> {
             label: 'Réglages',
           ),
         ],
+      ),
       ),
     );
   }

@@ -23,6 +23,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _confirmController = TextEditingController();
 
   bool _loading = false;
+  bool _obscurePassword = true;
+  bool _obscureConfirmation = true;
   String? _error;
 
   @override
@@ -114,8 +116,18 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _passwordController,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Nouveau mot de passe'),
+                  obscureText: _obscurePassword,
+                  decoration: InputDecoration(
+                    labelText: 'Nouveau mot de passe',
+                    suffixIcon: IconButton(
+                      tooltip: _obscurePassword ? 'Afficher' : 'Masquer',
+                      icon: Icon(
+                        _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                      ),
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
+                    ),
+                  ),
                   validator: (value) => (value == null || value.length < 8)
                       ? '8 caractères minimum.'
                       : null,
@@ -123,8 +135,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _confirmController,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Confirmer le mot de passe'),
+                  obscureText: _obscureConfirmation,
+                  decoration: InputDecoration(
+                    labelText: 'Confirmer le mot de passe',
+                    suffixIcon: IconButton(
+                      tooltip: _obscureConfirmation ? 'Afficher' : 'Masquer',
+                      icon: Icon(
+                        _obscureConfirmation
+                            ? Icons.visibility
+                            : Icons.visibility_off,
+                      ),
+                      onPressed: () => setState(
+                        () => _obscureConfirmation = !_obscureConfirmation,
+                      ),
+                    ),
+                  ),
                   validator: (value) => value != _passwordController.text
                       ? 'Les mots de passe ne correspondent pas.'
                       : null,
