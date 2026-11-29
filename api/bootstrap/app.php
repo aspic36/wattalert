@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\ForceHttps;
+use App\Http\Middleware\LogAdminActions;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,8 +17,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['admin' => EnsureAdmin::class]);
+        $middleware->alias([
+            'admin' => EnsureAdmin::class,
+            'log-admin-actions' => LogAdminActions::class,
+        ]);
         $middleware->redirectGuestsTo('/admin/login');
+        $middleware->append([ForceHttps::class, AddSecurityHeaders::class]);
+        $middleware->throttleApi('api');
+        $middleware->appendToGroup('api', 'throttle:api');
         $middleware->trustProxies(
             at: '*',
             headers: Request::HEADER_X_FORWARDED_FOR

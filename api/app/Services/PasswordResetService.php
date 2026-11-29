@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Mail\ResetPasswordCodeMail;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
@@ -40,12 +39,6 @@ class PasswordResetService
             Mail::to($user->email)->send(new ResetPasswordCodeMail($code, $user->name));
         }
 
-        if (app()->environment('local')) {
-            Log::info('Code de réinitialisation WattAlert', [
-                'user_id' => $user->id,
-                'code' => $code,
-            ]);
-        }
     }
 
     public function reset(string $login, string $code, string $password): void

@@ -14,6 +14,7 @@ use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\MeterSyncService;
 use App\Services\PasswordResetService;
+use App\Services\SecurityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -40,7 +41,7 @@ class AuthController extends Controller
         ], 201);
     }
 
-    public function login(LoginRequest $request): JsonResponse
+    public function login(LoginRequest $request, SecurityLogger $securityLogger): JsonResponse
     {
         $login = (string) $request->input('login');
 
@@ -50,12 +51,18 @@ class AuthController extends Controller
             ->first();
 
         if ($user === null || ! Hash::check((string) $request->input('password'), $user->password)) {
+            $securityLogger->record('login_failed', $request, $user, [
+                'login' => $login,
+            ]);
+
             throw ValidationException::withMessages([
                 'login' => 'Identifiants incorrects.',
             ]);
         }
 
         if (! $user->isActive()) {
+            $securityLogger->record('login_suspended', $request, $user);
+
             return response()->json([
                 'message' => 'Ce compte est suspendu.',
             ], 403);

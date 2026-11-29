@@ -7,6 +7,9 @@ use App\Contracts\NotificationSender;
 use App\Services\Notifications\FcmNotificationSender;
 use App\Services\Notifications\LogNotificationSender;
 use App\Services\Simulation\SimulatedMeterDataSource;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -35,8 +38,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)
+            ->by($request->user()?->id ?: $request->ip()));
+
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
+
+            if (config('app.debug')) {
+                throw new \RuntimeException('APP_DEBUG doit être désactivé en production.');
+            }
         }
     }
 }

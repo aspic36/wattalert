@@ -58,5 +58,6 @@ Pour les notifications push, déposer `google-services.json` dans `mobile/androi
 
 - Cahier des charges : [`docs/WattAlert_Cahier_des_charges.pdf`](docs/WattAlert_Cahier_des_charges.pdf)
 - API : [`docs/api.md`](docs/api.md) et collection [`docs/wattalert-postman.json`](docs/wattalert-postman.json)
+- Sécurité : [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md)
 
 Les données affichées par l'application sont simulées par l'API : aucune connexion réelle à la SBEE n'est effectuée.

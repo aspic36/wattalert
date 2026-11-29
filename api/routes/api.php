@@ -46,7 +46,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/devices/{deviceToken}', [DeviceTokenController::class, 'destroy']);
 });
 
-Route::middleware(['auth:sanctum', 'admin'])->prefix('/admin')->group(function () {
+Route::middleware(['auth:sanctum', 'admin', 'log-admin-actions'])->prefix('/admin')->group(function () {
     Route::get('/stats', [AdminController::class, 'stats']);
     Route::get('/users', [AdminController::class, 'users']);
     Route::post('/users', [AdminController::class, 'storeUser']);
