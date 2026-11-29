@@ -10,6 +10,32 @@ use Illuminate\Http\Request;
 
 class DeviceTokenController extends Controller
 {
+    public function index(Request $request): JsonResponse
+    {
+        $tokens = $request->user()
+            ->deviceTokens()
+            ->latest('last_seen_at')
+            ->get(['id', 'platform', 'last_seen_at', 'fcm_token']);
+
+        return response()->json([
+            'data' => $tokens->map(fn (DeviceToken $token) => [
+                'id' => $token->id,
+                'platform' => $token->platform,
+                'last_seen_at' => $token->last_seen_at?->toIso8601String(),
+                'token_preview' => substr($token->fcm_token, 0, 8).'…',
+            ]),
+        ]);
+    }
+
+    public function destroyAll(Request $request): JsonResponse
+    {
+        $request->user()->deviceTokens()->delete();
+
+        return response()->json([
+            'message' => 'Tous les appareils ont été déconnectés.',
+        ]);
+    }
+
     public function store(StoreDeviceTokenRequest $request): JsonResponse
     {
         $token = DeviceToken::query()->updateOrCreate(

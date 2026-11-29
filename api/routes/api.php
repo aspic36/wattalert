@@ -21,6 +21,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::put('/me', [AuthController::class, 'updateProfile']);
+    Route::get('/me/stats', [AuthController::class, 'stats']);
+    Route::delete('/me', [AuthController::class, 'deleteAccount']);
 
     Route::get('/meters', [MeterController::class, 'index']);
     Route::post('/meters', [MeterController::class, 'store']);
@@ -38,7 +40,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::patch('/notifications/{notification}', [NotificationController::class, 'markAsRead']);
 
+    Route::get('/devices', [DeviceTokenController::class, 'index']);
     Route::post('/devices', [DeviceTokenController::class, 'store']);
+    Route::delete('/devices', [DeviceTokenController::class, 'destroyAll']);
     Route::delete('/devices/{deviceToken}', [DeviceTokenController::class, 'destroy']);
 });
 

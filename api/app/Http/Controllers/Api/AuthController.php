@@ -12,6 +12,7 @@ use App\Http\Requests\ResetPasswordRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\MeterSyncService;
 use App\Services\PasswordResetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -92,6 +93,46 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Mot de passe réinitialisé. Veuillez vous reconnecter.',
         ]);
+    }
+
+    public function stats(Request $request, MeterSyncService $syncService): JsonResponse
+    {
+        $user = $request->user();
+        $meters = $user->meters()->with('readings')->get();
+        $since = now()->subDays(30);
+
+        $totalConsumption = 0.0;
+        $autonomies = [];
+
+        foreach ($meters as $meter) {
+            $totalConsumption += (float) $meter->readings
+                ->where('reading_at', '>=', $since)
+                ->sum('consumption_kwh');
+
+            $forecast = $syncService->forecastFor($meter);
+
+            if ($forecast->daysLeft !== null) {
+                $autonomies[] = $forecast->daysLeft;
+            }
+        }
+
+        return response()->json([
+            'meters_count' => $meters->count(),
+            'total_consumption_kwh' => round($totalConsumption, 2),
+            'average_autonomy_days' => $autonomies === []
+                ? null
+                : round(array_sum($autonomies) / count($autonomies), 1),
+            'alerts_received' => $user->alertNotifications()->count(),
+        ]);
+    }
+
+    public function deleteAccount(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $user->tokens()->delete();
+        $user->delete();
+
+        return response()->json(null, 204);
     }
 
     public function logout(Request $request): JsonResponse

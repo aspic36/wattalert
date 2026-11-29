@@ -1,8 +1,8 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/app_drawer.dart';
 import '../../history/screens/history_tab.dart';
 import '../../settings/screens/settings_tab.dart';
 import '../../stats/screens/stats_tab.dart';
@@ -55,13 +55,17 @@ class _MainShellState extends State<MainShell> {
       },
       child: Scaffold(
       appBar: AppBar(
-        title: Text(_titles[_index]),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.person_outline),
-            onPressed: () => context.go('/profile'),
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu),
+            tooltip: 'Menu',
+            onPressed: () => Scaffold.of(context).openDrawer(),
           ),
-        ],
+        ),
+        title: Text(_titles[_index]),
+      ),
+      drawer: AppDrawer(
+        onSelectTab: (index) => setState(() => _index = index),
       ),
       body: IndexedStack(
         index: _index,

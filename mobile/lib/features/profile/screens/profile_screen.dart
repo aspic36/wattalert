@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/utils/format.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../../shared/widgets/app_back_button.dart';
 
@@ -116,6 +117,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.badge_outlined, color: AppColors.electric),
+                    title: Text(
+                      AppScope.of(context).auth.user?.status == 'active'
+                          ? 'Compte actif'
+                          : 'Compte suspendu',
+                    ),
+                    subtitle: Text(
+                      AppScope.of(context).auth.user?.createdAt == null
+                          ? 'Date d’inscription inconnue'
+                          : 'Inscrit le ${formatDateCourte(AppScope.of(context).auth.user!.createdAt!)}',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 if (_error != null)
                   Text(_error!, style: const TextStyle(color: AppColors.critical)),
                 TextFormField(

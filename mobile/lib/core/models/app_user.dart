@@ -6,6 +6,7 @@ class AppUser {
     required this.email,
     required this.role,
     required this.status,
+    this.createdAt,
   });
 
   final int id;
@@ -14,6 +15,7 @@ class AppUser {
   final String? email;
   final String role;
   final String status;
+  final DateTime? createdAt;
 
   bool get isAdmin => role == 'admin';
 
@@ -25,6 +27,9 @@ class AppUser {
       email: json['email'] as String?,
       role: (json['role'] ?? 'user').toString(),
       status: (json['status'] ?? 'active').toString(),
+      createdAt: json['created_at'] == null
+          ? null
+          : DateTime.tryParse(json['created_at'].toString()),
     );
   }
 }

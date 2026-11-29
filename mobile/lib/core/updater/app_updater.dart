@@ -21,7 +21,7 @@ class AppUpdater {
   });
 
   static const _defaultVersionUrl = 'http://192.168.12.195:8002/version.json';
-  static const _defaultVersion = 4;
+  static const _defaultVersion = 5;
 
   final String versionUrl;
   final int currentVersion;

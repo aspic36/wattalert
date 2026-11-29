@@ -12,6 +12,9 @@ import '../../features/meters/screens/add_meter_screen.dart';
 import '../../features/meters/screens/meter_details_screen.dart';
 import '../../features/meters/screens/meters_screen.dart';
 import '../../features/notifications/screens/notifications_screen.dart';
+import '../../features/profile/screens/devices_screen.dart';
+import '../../features/profile/screens/help_screen.dart';
+import '../../features/profile/screens/personal_stats_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -69,6 +72,15 @@ GoRouter createRouter(AuthNotifier auth) {
         builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
+      GoRoute(
+        path: '/profile/stats',
+        builder: (context, state) => const PersonalStatsScreen(),
+      ),
+      GoRoute(
+        path: '/profile/devices',
+        builder: (context, state) => const DevicesScreen(),
+      ),
+      GoRoute(path: '/help', builder: (context, state) => const HelpScreen()),
     ],
   );
 }
