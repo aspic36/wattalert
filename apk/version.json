@@ -1,5 +1,5 @@
 {
-  "versionCode": 4,
+  "versionCode": 5,
   "mandatory": false,
   "url": "http://192.168.12.195:8002/app-release.apk"
 }
