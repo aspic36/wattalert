@@ -14,7 +14,7 @@ class MeterPolicy
 
     public function view(User $user, Meter $meter): bool
     {
-        return $meter->user_id === $user->id;
+        return $meter->isAccessibleBy($user);
     }
 
     public function create(User $user): bool
@@ -24,7 +24,7 @@ class MeterPolicy
 
     public function update(User $user, Meter $meter): bool
     {
-        return $meter->user_id === $user->id;
+        return $meter->isEditableBy($user);
     }
 
     public function delete(User $user, Meter $meter): bool

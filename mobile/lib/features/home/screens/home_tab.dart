@@ -5,6 +5,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../core/models/app_user.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/widget_bridge.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../meters/data/meter_repository.dart';
 import '../../meters/models/meter_model.dart';
@@ -38,6 +39,12 @@ class _HomeTabState extends State<HomeTab> {
     _loaded = true;
     _load();
     _loadUser();
+
+    _meters.then((meters) {
+      if (meters.isNotEmpty) {
+        WidgetBridge.update(meters.first);
+      }
+    }).catchError((_) {});
   }
 
   void _load() {
@@ -70,6 +77,10 @@ class _HomeTabState extends State<HomeTab> {
       }
       _selected ??= meters.firstOrNull;
     });
+
+    if (_selected != null) {
+      WidgetBridge.update(_selected!);
+    }
   }
 
   Future<void> _sync(MeterModel meter) async {
@@ -252,6 +263,16 @@ class _HomeTabState extends State<HomeTab> {
                 ),
               ),
               const SizedBox(height: 16),
+              _ComparisonCard(meters: meters),
+              const SizedBox(height: 8),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.lightbulb_outline, color: AppColors.warning),
+                  title: const Text('Conseil de recharge'),
+                  subtitle: Text(_rechargeAdvice(meter)),
+                ),
+              ),
+              const SizedBox(height: 8),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -338,6 +359,96 @@ class _HomeTabState extends State<HomeTab> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+String _rechargeAdvice(MeterModel meter) {
+  final daysLeft = meter.forecast.daysLeft;
+
+  if (daysLeft == null || meter.forecast.avgDailyKwh <= 0) {
+    return 'Historique insuffisant pour donner un conseil.';
+  }
+
+  final weekday = DateTime.now().weekday;
+
+  if (daysLeft <= 1) {
+    return 'Rechargez aujourd’hui : la coupure est imminente.';
+  }
+
+  if ((weekday == 4 || weekday == 5) && daysLeft <= 4) {
+    return 'Rechargez avant le week-end pour éviter une coupure.';
+  }
+
+  if (daysLeft <= 7) {
+    return 'Prévoyez une recharge dans les prochains jours.';
+  }
+
+  return 'Votre autonomie est confortable, aucune recharge urgente.';
+}
+
+class _ComparisonCard extends StatelessWidget {
+  const _ComparisonCard({required this.meters});
+
+  final List<MeterModel> meters;
+
+  @override
+  Widget build(BuildContext context) {
+    if (meters.length < 2) {
+      return const SizedBox.shrink();
+    }
+
+    final ranked = [...meters]
+      ..sort((a, b) => b.forecast.avgDailyKwh.compareTo(a.forecast.avgDailyKwh));
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.compare_arrows, color: AppColors.electric),
+                const SizedBox(width: 8),
+                Text(
+                  'Comparaison des compteurs',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (var i = 0; i < ranked.length; i++)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(
+                  backgroundColor: i == 0
+                      ? AppColors.warning.withValues(alpha: 0.2)
+                      : AppColors.canvas,
+                  child: Icon(
+                    i == 0 ? Icons.trending_up : Icons.electrical_services_outlined,
+                    color: i == 0 ? AppColors.warning : AppColors.muted,
+                    size: 18,
+                  ),
+                ),
+                title: Text(ranked[i].label),
+                subtitle: Text(
+                  '${formatKwh(ranked[i].forecast.avgDailyKwh)} kWh/jour',
+                ),
+                trailing: i == 0
+                    ? const Text(
+                        'Consomme le plus',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.warning,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      )
+                    : Text('${ranked[i].forecast.percent.toStringAsFixed(0)} %'),
+              ),
+          ],
+        ),
       ),
     );
   }

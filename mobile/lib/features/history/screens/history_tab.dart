@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/di/app_scope.dart';
+import '../../../core/sharing/share_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../meters/data/meter_repository.dart';
 import '../../meters/models/meter_model.dart';
@@ -19,8 +22,10 @@ class HistoryTab extends StatefulWidget {
 
 class _HistoryTabState extends State<HistoryTab> {
   late Future<List<MeterModel>> _meters;
+  final _searchController = TextEditingController();
   MeterModel? _selected;
   int _filter = 0;
+  DateTimeRange? _period;
 
   static const _filters = ['Tout', 'Recharges', 'Conso.'];
 
@@ -36,8 +41,52 @@ class _HistoryTabState extends State<HistoryTab> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   void _load() {
     _meters = MeterRepository(AppScope.of(context).api).list();
+  }
+
+  Future<void> _pickPeriod() async {
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime.now().subtract(const Duration(days: 365)),
+      lastDate: DateTime.now(),
+      initialDateRange: _period,
+    );
+
+    if (picked != null && mounted) {
+      setState(() => _period = picked);
+    }
+  }
+
+  Future<void> _exportCsv(MeterModel meter) async {
+    final repository = MeterRepository(AppScope.of(context).api);
+    final readings = await repository.readings(meter.id, '90d');
+    final recharges = await repository.recharges(meter.id);
+
+    final buffer = StringBuffer('Type;Date;Valeur (kWh)\n');
+
+    for (final reading in readings.where((item) => item.consumptionKwh > 0)) {
+      buffer.writeln(
+        'Consommation;${formatDateCourte(reading.readingAt)};${formatKwh(-reading.consumptionKwh)}',
+      );
+    }
+
+    for (final recharge in recharges) {
+      buffer.writeln(
+        'Recharge;${formatDateCourte(recharge.rechargedAt)};${formatKwh(recharge.amountKwh)}',
+      );
+    }
+
+    final file = File('${Directory.systemTemp.path}/wattalert_historique.csv');
+    await file.writeAsString(buffer.toString());
+
+    await ShareService.file(file.path, 'text/csv');
   }
 
   @override
@@ -77,16 +126,59 @@ class _HistoryTabState extends State<HistoryTab> {
                 onChanged: (id) => setState(() => _selected = meters.firstWhere((m) => m.id == id)),
               ),
               const SizedBox(height: 12),
-              SegmentedButton<int>(
-                segments: [
-                  for (var i = 0; i < _filters.length; i++)
-                    ButtonSegment(value: i, label: Text(_filters[i])),
+              TextField(
+                controller: _searchController,
+                decoration: const InputDecoration(
+                  labelText: 'Rechercher',
+                  hintText: 'Consommation, recharge…',
+                  prefixIcon: Icon(Icons.search),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: SegmentedButton<int>(
+                      segments: [
+                        for (var i = 0; i < _filters.length; i++)
+                          ButtonSegment(value: i, label: Text(_filters[i])),
+                      ],
+                      selected: {_filter},
+                      onSelectionChanged: (values) => setState(() => _filter = values.first),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Choisir une période',
+                    icon: const Icon(Icons.date_range),
+                    onPressed: _pickPeriod,
+                  ),
                 ],
-                selected: {_filter},
-                onSelectionChanged: (values) => setState(() => _filter = values.first),
+              ),
+              if (_period != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    'Du ${formatDateCourte(_period!.start)} au ${formatDateCourte(_period!.end)}',
+                    style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: OutlinedButton.icon(
+                  onPressed: () => _exportCsv(meter),
+                  icon: const Icon(Icons.file_download_outlined),
+                  label: const Text('Exporter CSV'),
+                ),
               ),
               const SizedBox(height: 16),
-              _HistoryList(meter: meter, filter: _filter),
+              _HistoryList(
+                meter: meter,
+                filter: _filter,
+                query: _searchController.text,
+                period: _period,
+              ),
             ],
           ),
         );
@@ -96,10 +188,17 @@ class _HistoryTabState extends State<HistoryTab> {
 }
 
 class _HistoryList extends StatelessWidget {
-  const _HistoryList({required this.meter, required this.filter});
+  const _HistoryList({
+    required this.meter,
+    required this.filter,
+    required this.query,
+    required this.period,
+  });
 
   final MeterModel meter;
   final int filter;
+  final String query;
+  final DateTimeRange? period;
 
   @override
   Widget build(BuildContext context) {
@@ -139,13 +238,25 @@ class _HistoryList extends StatelessWidget {
               ),
         ]..sort((a, b) => b.date.compareTo(a.date));
 
-        if (items.isEmpty) {
+        final filtered = items.where((item) {
+          final matchesQuery = query.trim().isEmpty ||
+              item.label.toLowerCase().contains(query.trim().toLowerCase()) ||
+              item.value.contains(query.trim());
+
+          final matchesPeriod = period == null ||
+              (!item.date.isBefore(period!.start) &&
+                  !item.date.isAfter(period!.end.add(const Duration(days: 1))));
+
+          return matchesQuery && matchesPeriod;
+        }).toList();
+
+        if (filtered.isEmpty) {
           return const Center(child: Text('Aucune donnée sur cette période.'));
         }
 
         return Column(
           children: [
-            for (final item in items)
+            for (final item in filtered)
               Card(
                 child: ListTile(
                   leading: CircleAvatar(

@@ -84,6 +84,24 @@ class MeterRepository {
     });
   }
 
+  Future<List<Map<String, dynamic>>> notifications(int id) async {
+    final response = await _api.get('/meters/$id/notifications');
+    return (response['data'] as List<dynamic>? ?? [])
+        .cast<Map<String, dynamic>>();
+  }
+
+  Future<List<Map<String, dynamic>>> shares(int id) async {
+    final response = await _api.get('/meters/$id/shares');
+    return (response['data'] as List<dynamic>? ?? [])
+        .cast<Map<String, dynamic>>();
+  }
+
+  Future<void> share(int id, String phone, String role) =>
+      _api.post('/meters/$id/shares', data: {'phone': phone, 'role': role});
+
+  Future<void> unshare(int id, int userId) =>
+      _api.delete('/meters/$id/shares/$userId');
+
   Future<void> delete(int id) => _api.delete('/meters/$id');
 
   Future<List<Map<String, dynamic>>> _fetchList(

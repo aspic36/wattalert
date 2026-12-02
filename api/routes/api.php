@@ -34,6 +34,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/meters/{meter}/recharges', [RechargeController::class, 'index']);
     Route::post('/meters/{meter}/recharges', [RechargeController::class, 'store']);
     Route::get('/meters/{meter}/forecast', [MeterController::class, 'forecast']);
+    Route::get('/meters/{meter}/notifications', [MeterController::class, 'notifications']);
+    Route::get('/meters/{meter}/shares', [MeterController::class, 'shares']);
+    Route::post('/meters/{meter}/shares', [MeterController::class, 'share']);
+    Route::delete('/meters/{meter}/shares/{user}', [MeterController::class, 'unshare']);
     Route::get('/meters/{meter}/alert-settings', [MeterController::class, 'alertSettings']);
     Route::put('/meters/{meter}/alert-settings', [MeterController::class, 'updateAlertSettings']);
 

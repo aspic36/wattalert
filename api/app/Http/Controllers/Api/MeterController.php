@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Api;
 use App\Enums\AlertLevel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMeterRequest;
+use App\Http\Requests\StoreShareRequest;
 use App\Http\Requests\UpdateAlertSettingsRequest;
 use App\Http\Requests\UpdateMeterRequest;
+use App\Http\Resources\AlertNotificationResource;
 use App\Http\Resources\AlertSettingResource;
 use App\Http\Resources\ForecastResource;
 use App\Http\Resources\MeterResource;
 use App\Models\Meter;
 use App\Models\SystemSetting;
+use App\Models\User;
 use App\Services\AlertSettingsResolver;
 use App\Services\MeterSyncService;
 use Illuminate\Http\JsonResponse;
@@ -22,7 +25,13 @@ class MeterController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $meters = $request->user()->meters()->latest()->get();
+        $userId = $request->user()->id;
+
+        $meters = Meter::query()
+            ->where('user_id', $userId)
+            ->orWhereHas('sharedUsers', fn ($query) => $query->whereKey($userId))
+            ->latest()
+            ->get();
 
         return MeterResource::collection($meters);
     }
@@ -114,6 +123,53 @@ class MeterController extends Controller
         $this->authorize('view', $meter);
 
         return new ForecastResource($syncService->forecastFor($meter));
+    }
+
+    public function notifications(Meter $meter): AnonymousResourceCollection
+    {
+        $this->authorize('view', $meter);
+
+        return AlertNotificationResource::collection(
+            $meter->alertNotifications()->latest('created_at')->limit(100)->get()
+        );
+    }
+
+    public function shares(Meter $meter): JsonResponse
+    {
+        $this->authorize('view', $meter);
+
+        return response()->json([
+            'data' => $meter->sharedUsers()->get()->map(fn (User $user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'phone' => $user->phone,
+                'role' => $user->pivot->role,
+            ]),
+        ]);
+    }
+
+    public function share(StoreShareRequest $request, Meter $meter): JsonResponse
+    {
+        abort_unless($meter->user_id === $request->user()->id, 403);
+
+        $sharedUser = User::query()->where('phone', (string) $request->input('phone'))->firstOrFail();
+
+        abort_if($sharedUser->id === $meter->user_id, 422, 'Le propriétaire a déjà accès au compteur.');
+
+        $meter->sharedUsers()->syncWithoutDetaching([
+            $sharedUser->id => ['role' => (string) $request->input('role')],
+        ]);
+
+        return response()->json(['message' => 'Compteur partagé.'], 201);
+    }
+
+    public function unshare(Request $request, Meter $meter, User $user): JsonResponse
+    {
+        abort_unless($meter->user_id === $request->user()->id, 403);
+
+        $meter->sharedUsers()->detach($user->id);
+
+        return response()->json(null, 204);
     }
 
     public function alertSettings(Meter $meter, AlertSettingsResolver $settingsResolver): AlertSettingResource

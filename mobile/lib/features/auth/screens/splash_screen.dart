@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../onboarding/screens/onboarding_screen.dart';
+
 import '../../../core/di/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/simulation_badge.dart';
@@ -16,8 +18,15 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future<void>.delayed(const Duration(milliseconds: 900), () {
+    Future<void>.delayed(const Duration(milliseconds: 900), () async {
+      final done = await OnboardingScreen.isDone();
       if (!mounted) return;
+
+      if (!done) {
+        context.go('/onboarding');
+        return;
+      }
+
       final auth = AppScope.of(context).auth;
       context.go(auth.isLoggedIn ? '/home' : '/login');
     });

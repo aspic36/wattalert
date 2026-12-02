@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -67,6 +68,29 @@ class Meter extends Model
     public function simulationProfile(): HasOne
     {
         return $this->hasOne(SimulationProfile::class);
+    }
+
+    public function sharedUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withPivot('role')->withTimestamps();
+    }
+
+    public function isAccessibleBy(User $user): bool
+    {
+        return $this->user_id === $user->id
+            || $this->sharedUsers()->whereKey($user->id)->exists();
+    }
+
+    public function isEditableBy(User $user): bool
+    {
+        if ($this->user_id === $user->id) {
+            return true;
+        }
+
+        return $this->sharedUsers()
+            ->whereKey($user->id)
+            ->wherePivot('role', 'editor')
+            ->exists();
     }
 
     public function latestReading(): ?MeterReading
