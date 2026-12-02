@@ -43,6 +43,7 @@ Date : 29 novembre 2026. Périmètre : API Laravel (`api/`) et application Flutt
 - `config/cors.php` avec origines autorisées configurables.
 - Code de réinitialisation retiré des logs applicatifs.
 - Mise à jour des dépendances : plus aucune vulnérabilité `composer audit`.
+- Partage des compteurs : policy `view`/`update`/`delete` vérifiée via la table pivot (propriétaire, lecteur, éditeur) ; endpoints de partage réservés au propriétaire.
 
 ## Limites connues
 

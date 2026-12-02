@@ -47,6 +47,9 @@ Les ressources renvoyées par Laravel sont enveloppées dans `{ "data": ... }`. 
 | GET | `/meters/{id}/readings?range=7d` | Relevés (`7d`, `30d`, `90d`) |
 | GET / POST | `/meters/{id}/recharges` | Historique / enregistrement d'une recharge |
 | GET | `/meters/{id}/forecast` | Jours restants, date estimée, fiabilité |
+| GET | `/meters/{id}/notifications` | Alertes du compteur |
+| GET / POST | `/meters/{id}/shares` | Participants du compteur / partager (`phone`, `role` = `viewer` ou `editor`) |
+| DELETE | `/meters/{id}/shares/{user_id}` | Retirer un participant (propriétaire uniquement) |
 | GET / PUT | `/meters/{id}/alert-settings` | Seuils d'alerte du compteur |
 | GET | `/notifications` | Centre de notifications |
 | PATCH | `/notifications/{id}` | Marquer comme lue |
