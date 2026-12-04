@@ -17,6 +17,7 @@ class AdminWebTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['app.demo_password' => 'DemoPass!2026']);
         $this->withoutVite();
         $this->seed([SystemSettingSeeder::class, DemoSeeder::class]);
     }
@@ -36,7 +37,7 @@ class AdminWebTest extends TestCase
     {
         $this->post('/admin/login', [
             'email' => 'admin@wattalert.bj',
-            'password' => 'WattAlert!2026',
+            'password' => 'DemoPass!2026',
         ])->assertRedirect(route('admin.dashboard'));
 
         $this->get('/admin/dashboard')
@@ -52,7 +53,7 @@ class AdminWebTest extends TestCase
 
         $this->post('/admin/login', [
             'email' => $user->email,
-            'password' => 'WattAlert!2026',
+            'password' => 'DemoPass!2026',
         ])->assertSessionHasErrors('email');
 
         $this->actingAs($user)->get('/admin/dashboard')->assertForbidden();

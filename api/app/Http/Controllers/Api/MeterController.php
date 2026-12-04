@@ -134,15 +134,19 @@ class MeterController extends Controller
         );
     }
 
-    public function shares(Meter $meter): JsonResponse
+    public function shares(Request $request, Meter $meter): JsonResponse
     {
         $this->authorize('view', $meter);
+
+        $isOwner = $meter->user_id === $request->user()->id;
 
         return response()->json([
             'data' => $meter->sharedUsers()->get()->map(fn (User $user) => [
                 'id' => $user->id,
                 'name' => $user->name,
-                'phone' => $user->phone,
+                'phone' => $isOwner
+                    ? $user->phone
+                    : '****'.substr($user->phone, -4),
                 'role' => $user->pivot->role,
             ]),
         ]);

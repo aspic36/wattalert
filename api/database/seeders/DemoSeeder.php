@@ -15,29 +15,30 @@ use App\Services\MeterSyncService;
 use App\Services\Simulation\SimulatedMeterDataSource;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DemoSeeder extends Seeder
 {
-    private const PASSWORD = 'WattAlert!2026';
-
     public function run(): void
     {
-        $this->createAdmin();
+        $password = (string) (config('app.demo_password') ?: Str::password(20));
 
-        $users = $this->createUsers();
+        $this->createAdmin($password);
+
+        $users = $this->createUsers($password);
         $meters = $this->createMeters($users);
 
         $this->createNotificationHistory($meters);
     }
 
-    private function createAdmin(): void
+    private function createAdmin(string $password): void
     {
         User::query()->updateOrCreate(
             ['phone' => '+2290197000001'],
             [
                 'name' => 'Admin WattAlert',
                 'email' => 'admin@wattalert.bj',
-                'password' => Hash::make(self::PASSWORD),
+                'password' => Hash::make($password),
                 'role' => UserRole::Admin,
                 'status' => UserStatus::Active,
             ],
@@ -47,7 +48,7 @@ class DemoSeeder extends Seeder
     /**
      * @return array<string, User>
      */
-    private function createUsers(): array
+    private function createUsers(string $password): array
     {
         $definitions = [
             'awa' => ['Awa Kpossou', '+2290197000000', 'awa@exemple.bj', UserStatus::Active],
@@ -66,7 +67,7 @@ class DemoSeeder extends Seeder
                 [
                     'name' => $name,
                     'email' => $email,
-                    'password' => Hash::make(self::PASSWORD),
+                    'password' => Hash::make($password),
                     'role' => UserRole::User,
                     'status' => $status,
                 ],
@@ -205,6 +206,11 @@ class DemoSeeder extends Seeder
 
         for ($i = 14; $i >= 0; $i--) {
             $date = $today->copy()->subDays($i)->setTime(9, 0);
+
+            if ($date->isAfter(now())) {
+                $date = now();
+            }
+
             $consumption = $dataSource->dailyConsumption($meter, $date);
 
             if ($i === $daysSinceRecharge) {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,6 +10,7 @@ import 'core/auth/auth_notifier.dart';
 import 'core/di/app_scope.dart';
 import 'core/notifications/push_service.dart';
 import 'core/updater/app_updater.dart';
+import 'core/updater/update_gate.dart';
 import 'shared/widgets/update_dialog.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/token_storage.dart';
@@ -47,6 +49,12 @@ Future<void> main() async {
       }
 
       final context = rootNavigatorKey.currentContext;
+
+      if (info.mandatory) {
+        UpdateGate.require(info);
+        context?.go('/update-required');
+        return;
+      }
 
       if (context != null && context.mounted) {
         UpdateDialog.show(context, info);

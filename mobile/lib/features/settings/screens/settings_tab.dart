@@ -147,8 +147,8 @@ class _SettingsTabState extends State<SettingsTab> {
             const SizedBox(height: 24),
             OutlinedButton.icon(
               onPressed: () async {
-                final auth = AppScope.of(context).auth;
-                await auth.signOut();
+                final scope = AppScope.of(context);
+                await scope.api.logoutRemote();
                 if (!context.mounted) return;
                 context.go('/login');
               },

@@ -52,8 +52,6 @@
                 Se connecter
             </button>
         </form>
-
-        <p class="mt-6 text-center text-xs text-muted">Compte démo : admin@wattalert.bj · WattAlert!2026</p>
     </div>
 </div>
 </body>

@@ -48,7 +48,13 @@ class ApiClient {
         ),
       );
 
-  Future<void> logout() => _auth.signOut();
+  Future<void> logoutRemote() async {
+    try {
+      await post('/logout');
+    } on ApiException catch (_) {}
+
+    await _auth.signOut();
+  }
 
   Future<dynamic> get(String path, {Map<String, dynamic>? queryParameters}) =>
       _run(() => _dio.get(path, queryParameters: queryParameters));

@@ -193,7 +193,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 OutlinedButton.icon(
                   onPressed: () async {
                     final scope = AppScope.of(context);
-                    await scope.auth.signOut();
+                    await scope.api.logoutRemote();
                     if (!context.mounted) return;
                     context.go('/login');
                   },

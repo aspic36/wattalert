@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/auth_notifier.dart';
+import '../updater/update_gate.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
@@ -17,6 +18,7 @@ import '../../features/profile/screens/devices_screen.dart';
 import '../../features/profile/screens/help_screen.dart';
 import '../../features/profile/screens/personal_stats_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
+import '../../shared/widgets/update_required_screen.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -24,9 +26,17 @@ GoRouter createRouter(AuthNotifier auth) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/splash',
-    refreshListenable: auth,
+    refreshListenable: Listenable.merge([auth, UpdateGate.required]),
     redirect: (context, state) {
       final location = state.matchedLocation;
+
+      if (UpdateGate.required.value) {
+        return location == '/update-required' ? null : '/update-required';
+      }
+
+      if (location == '/update-required') {
+        return '/home';
+      }
 
       if (!auth.isInitialized) {
         return location == '/splash' ? null : '/splash';
@@ -92,6 +102,10 @@ GoRouter createRouter(AuthNotifier auth) {
         builder: (context, state) => const DevicesScreen(),
       ),
       GoRoute(path: '/help', builder: (context, state) => const HelpScreen()),
+      GoRoute(
+        path: '/update-required',
+        builder: (context, state) => const UpdateRequiredScreen(),
+      ),
     ],
   );
 }

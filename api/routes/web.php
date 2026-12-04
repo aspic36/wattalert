@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn () => redirect()->route('admin.dashboard'));
 
 Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
-Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.store');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])
+    ->middleware('throttle:6,1')
+    ->name('admin.login.store');
 
 Route::middleware(['auth', 'admin', 'log-admin-actions'])->prefix('/admin')->name('admin.')->group(function () {
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');

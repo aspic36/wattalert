@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\SecurityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +19,7 @@ class AdminAuthController extends Controller
         return view('admin.login');
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request, SecurityLogger $securityLogger): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -26,6 +27,10 @@ class AdminAuthController extends Controller
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            $securityLogger->record('admin_login_failed', $request, null, [
+                'email' => $credentials['email'],
+            ]);
+
             return back()
                 ->withInput($request->only('email'))
                 ->withErrors(['email' => 'Identifiants incorrects.']);

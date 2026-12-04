@@ -65,6 +65,13 @@
                 </div>
             @endif
 
+            @if (session('temporary_password'))
+                <div class="rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-sm">
+                    <p class="font-semibold">Mot de passe temporaire (à communiquer une seule fois) :</p>
+                    <p class="mt-1 font-mono text-base">{{ session('temporary_password') }}</p>
+                </div>
+            @endif
+
             @yield('content')
         </main>
     </div>

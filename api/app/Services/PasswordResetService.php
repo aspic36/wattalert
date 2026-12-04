@@ -46,7 +46,7 @@ class PasswordResetService
         $user = $this->findUser($login);
 
         if ($user === null) {
-            throw ValidationException::withMessages(['login' => 'Identifiant inconnu.']);
+            throw ValidationException::withMessages(['login' => 'Code invalide ou expiré.']);
         }
 
         $reset = $user->passwordResetCodes()

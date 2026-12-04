@@ -7,7 +7,7 @@ Base URL locale : `http://127.0.0.1:8000/api`. Format JSON. Préfixe `/api`.
 La plupart des routes exigent un jeton Sanctum. Obtenez-le avec `POST /api/login` :
 
 ```json
-{ "login": "awa@exemple.bj", "password": "WattAlert!2026" }
+{ "login": "awa@exemple.bj", "password": "<mot de passe du compte>" }
 ```
 
 Réponse :
@@ -20,7 +20,7 @@ Réponse :
 ```
 
 Envoyez le jeton sur les routes protégées : `Authorization: Bearer 1|xxxx...`.
-Les routes `/api/admin/*` exigent en plus le rôle `admin` (`admin@wattalert.bj` / `WattAlert!2026`).
+Les routes `/api/admin/*` exigent en plus le rôle `admin` (compte admin défini par `DEMO_PASSWORD` en local).
 
 Les ressources renvoyées par Laravel sont enveloppées dans `{ "data": ... }`. Les réponses d'erreur suivent la forme `{ "message": "...", "errors": { "champ": ["..."] } }`.
 

@@ -95,7 +95,7 @@ class Meter extends Model
 
     public function latestReading(): ?MeterReading
     {
-        return $this->readings()->latest('reading_at')->first();
+        return $this->readings()->latest('reading_at')->latest('id')->first();
     }
 
     public function latestRecharge(): ?Recharge

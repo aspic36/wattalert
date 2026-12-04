@@ -71,7 +71,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Awa Kpossou\",\n  \"phone\": \"+2290197000000\",\n  \"email\": \"awa@exemple.bj\",\n  \"password\": \"WattAlert!2026\",\n  \"password_confirmation\": \"WattAlert!2026\"\n}",
+              "raw": "{\n  \"name\": \"Awa Kpossou\",\n  \"phone\": \"+2290197000000\",\n  \"email\": \"awa@exemple.bj\",\n  \"password\": \"{{demo_password}}\",\n  \"password_confirmation\": \"{{demo_password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -111,7 +111,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"login\": \"awa@exemple.bj\",\n  \"password\": \"WattAlert!2026\"\n}",
+              "raw": "{\n  \"login\": \"awa@exemple.bj\",\n  \"password\": \"{{demo_password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -191,7 +191,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"login\": \"awa@exemple.bj\",\n  \"code\": \"123456\",\n  \"password\": \"WattAlert!2026\",\n  \"password_confirmation\": \"WattAlert!2026\"\n}",
+              "raw": "{\n  \"login\": \"awa@exemple.bj\",\n  \"code\": \"123456\",\n  \"password\": \"{{demo_password}}\",\n  \"password_confirmation\": \"{{demo_password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -921,7 +921,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Awa Kpossou\",\n  \"phone\": \"+2290197000000\",\n  \"email\": \"awa@exemple.bj\",\n  \"password\": \"WattAlert!2026\",\n  \"role\": \"user\",\n  \"status\": \"active\"\n}",
+              "raw": "{\n  \"name\": \"Awa Kpossou\",\n  \"phone\": \"+2290197000000\",\n  \"email\": \"awa@exemple.bj\",\n  \"password\": \"{{demo_password}}\",\n  \"role\": \"user\",\n  \"status\": \"active\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

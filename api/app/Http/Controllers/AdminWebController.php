@@ -17,6 +17,8 @@ use App\Services\MeterSyncService;
 use App\Services\SimulatorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AdminWebController extends Controller
@@ -87,10 +89,14 @@ class AdminWebController extends Controller
 
     public function resetUserPassword(User $user): RedirectResponse
     {
-        $user->update(['password' => (string) config('app.demo_password', 'WattAlert!2026')]);
+        $temporaryPassword = Str::password(20);
+
+        $user->update(['password' => Hash::make($temporaryPassword)]);
         $user->tokens()->delete();
 
-        return back()->with('success', 'Mot de passe réinitialisé.');
+        return back()
+            ->with('success', 'Mot de passe réinitialisé.')
+            ->with('temporary_password', $temporaryPassword);
     }
 
     public function meters(MeterSyncService $syncService): View

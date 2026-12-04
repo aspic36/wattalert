@@ -36,7 +36,7 @@ composer run dev
 
 Le serveur écoute sur `http://127.0.0.1:8000`. Pour les alertes planifiées, lancer dans un second terminal : `php artisan schedule:work`.
 
-Comptes de démonstration : `admin@wattalert.bj` (back-office) et `awa@exemple.bj` (mobile), mot de passe `WattAlert!2026`.
+Comptes de démonstration (environnement local uniquement) : définis par `DEMO_PASSWORD` dans `.env` ; le seeder ne crée aucun compte de démo en production.
 
 ### Mobile
 

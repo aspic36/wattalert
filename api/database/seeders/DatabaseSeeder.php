@@ -11,9 +11,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([
-            SystemSettingSeeder::class,
-            DemoSeeder::class,
-        ]);
+        $this->call([SystemSettingSeeder::class]);
+
+        if (app()->environment('local', 'testing')) {
+            $this->call([DemoSeeder::class]);
+        }
     }
 }

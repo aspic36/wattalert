@@ -77,7 +77,7 @@ class _AppDrawerState extends State<AppDrawer> {
 
     try {
       await ProfileRepository(scope.api).deleteAccount();
-      await scope.auth.signOut();
+      await scope.api.logoutRemote();
       if (!mounted) return;
       context.go('/login');
     } on ApiException catch (exception) {

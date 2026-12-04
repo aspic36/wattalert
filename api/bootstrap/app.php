@@ -26,7 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->throttleApi('api');
         $middleware->appendToGroup('api', 'throttle:api');
         $middleware->trustProxies(
-            at: '*',
+            at: array_values(array_filter(
+                explode(',', (string) env('TRUSTED_PROXIES', '')),
+            )),
             headers: Request::HEADER_X_FORWARDED_FOR
                 | Request::HEADER_X_FORWARDED_HOST
                 | Request::HEADER_X_FORWARDED_PORT

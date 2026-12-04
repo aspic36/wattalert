@@ -27,6 +27,28 @@ class MainActivity : FlutterActivity() {
                         startActivity(intent)
                         result.success(null)
                     }
+                    "installApk" -> {
+                        val path = call.argument<String>("path")
+                        if (path == null) {
+                            result.error("NO_PATH", "APK manquant", null)
+                            return@setMethodCallHandler
+                        }
+                        val source = File(path)
+                        val target = File(cacheDir, "wattalert-update.apk")
+                        source.copyTo(target, overwrite = true)
+                        val uri = FileProvider.getUriForFile(
+                            this,
+                            "$packageName.fileprovider",
+                            target
+                        )
+                        val intent = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri, "application/vnd.android.package-archive")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(intent)
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -44,6 +66,12 @@ class MainActivity : FlutterActivity() {
                             putString("level", call.argument<String>("level") ?: "comfortable")
                             apply()
                         }
+                        WattAlertWidget.refresh(this)
+                        result.success(null)
+                    }
+                    "clearWidget" -> {
+                        getSharedPreferences("wattalert_widget", MODE_PRIVATE)
+                            .edit().clear().apply()
                         WattAlertWidget.refresh(this)
                         result.success(null)
                     }
